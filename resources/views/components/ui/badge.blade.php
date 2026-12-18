@@ -5,20 +5,22 @@
 
 @php
 $sizeClasses = match($size) {
-    'sm' => 'px-2 py-0.5 text-[10px]',
-    default => 'px-2.5 py-1 text-xs',
+    'sm' => 'px-2 py-1 text-xs',
+    default => 'px-3 py-1 text-sm',
 };
 
+// Text stays dark enough for 4.5:1 on the tinted background; the colour carries in the border.
 $variantClasses = match($variant) {
-    'primary' => 'bg-primary-wash text-primary font-semibold',
-    'success' => 'bg-emerald-50 text-success font-semibold border border-emerald-200',
-    'warn' => 'bg-amber-50 text-warn font-semibold border border-amber-200',
-    'danger' => 'bg-rose-50 text-danger font-semibold border border-rose-200',
-    'accent' => 'bg-teal-50 text-accent font-semibold border border-teal-200',
-    default => 'bg-wash text-slate font-medium border border-line',
+    'primary' => 'bg-primary-wash text-primary-dark border border-primary/30',
+    // success (#0E8F5A) is about 4.1:1 on white, under 4.5:1, so it is never the text colour.
+    'success' => 'bg-success/10 text-ink border border-success/40',
+    'warn' => 'bg-warn/10 text-warn border border-warn/30',
+    'danger' => 'bg-danger/10 text-danger border border-danger/30',
+    'accent' => 'bg-accent/10 text-ink border border-accent/40',
+    default => 'bg-wash text-slate border border-line',
 };
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-pills tracking-wide leading-none $sizeClasses $variantClasses"]) }}>
+<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-pills font-semibold leading-none $sizeClasses $variantClasses"]) }}>
     {{ $slot }}
 </span>

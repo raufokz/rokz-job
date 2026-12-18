@@ -6,28 +6,35 @@
 
 @php
 $typeClasses = match($type) {
-    'success' => 'bg-emerald-50 border-emerald-200 text-emerald-900',
-    'warning' => 'bg-amber-50 border-amber-200 text-amber-900',
-    'danger' => 'bg-rose-50 border-rose-200 text-rose-900',
-    default => 'bg-primary-wash border-primary/20 text-primary-dark',
+    'success' => 'bg-success/10 border-success/30 text-ink',
+    'warning' => 'bg-warn/10 border-warn/30 text-ink',
+    'danger' => 'bg-danger/10 border-danger/30 text-ink',
+    default => 'bg-primary-wash border-primary/30 text-ink',
 };
+$role = in_array($type, ['danger', 'warning'], true) ? 'alert' : 'status';
 @endphp
 
 <div
     x-data="{ show: true }"
     x-show="show"
-    {{ $attributes->merge(['class' => "p-4 border rounded-cards flex items-start gap-3 text-sm transition-all $typeClasses"]) }}
+    role="{{ $role }}"
+    {{ $attributes->merge(['class' => "p-4 border rounded-cards flex items-start gap-3 text-base $typeClasses"]) }}
 >
     <div class="flex-1">
         @if($title)
-            <h4 class="font-bold mb-0.5">{{ $title }}</h4>
+            <p class="font-semibold">{{ $title }}</p>
         @endif
         <div>{{ $slot }}</div>
     </div>
 
     @if($dismissible)
-        <button x-on:click="show = false" class="opacity-60 hover:opacity-100">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        <button
+            type="button"
+            x-on:click="show = false"
+            aria-label="{{ __('Dismiss') }}"
+            class="-m-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-controls text-slate hover:text-ink"
+        >
+            <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
     @endif
 </div>

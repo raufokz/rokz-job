@@ -1,10 +1,37 @@
 @import 'tailwindcss';
 
+/* Tailwind v4 ignores tailwind.config.js unless it is named here. The ROKZ tokens live there. */
+@config '../../tailwind.config.js';
+
 @layer base {
   body {
-    background-color: var(--color-wash, #F7F9FC);
-    color: var(--color-ink, #0B1220);
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    -webkit-font-smoothing: antialiased;
+    @apply bg-wash text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.2;
+  }
+
+  /* One focus ring for every interactive element: 2px primary, 2px offset. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
