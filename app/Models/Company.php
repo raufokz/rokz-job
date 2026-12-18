@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CompanyStatus;
+use App\Enums\CompanyTrustTier;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Company extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Note: is_verified, trust_tier, status, and job_credits are excluded from $fillable per security rules.
+     */
+    protected $fillable = [
+        'owner_id',
+        'name',
+        'slug',
+        'logo',
+        'cover_image',
+        'website',
+        'email',
+        'phone',
+        'about',
+        'industry_id',
+        'company_size',
+        'founded_year',
+        'address',
+        'city_id',
+        'country_id',
+        'linkedin',
+        'twitter',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_verified' => 'boolean',
+            'verified_at' => 'datetime',
+            'trust_tier' => CompanyTrustTier::class,
+            'status' => CompanyStatus::class,
+        ];
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'company_user')
+            ->withPivot('role', 'joined_at')
+            ->withTimestamps();
+    }
+
+    public function jobs(): HasMany
+    {
+        return $this->hasMany(Job::class);
+    }
+
+    public function industry(): BelongsTo
+    {
+        return $this->belongsTo(Industry::class);
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
+    }
+}

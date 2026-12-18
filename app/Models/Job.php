@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ApplyMethod;
+use App\Enums\JobStatus;
+use App\Enums\RemoteType;
+use App\Enums\SalaryPeriod;
+use App\Models\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[ScopedBy([CompanyScope::class])]
+class Job extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Note: status, approved_by, company_id, and created_by are excluded from $fillable per security rules.
+     */
+    protected $fillable = [
+        'title',
+        'slug',
+        'description',
+        'responsibilities',
+        'requirements',
+        'benefits',
+        'job_category_id',
+        'job_type_id',
+        'experience_level_id',
+        'education_level_id',
+        'country_id',
+        'city_id',
+        'address',
+        'is_remote',
+        'remote_type',
+        'salary_min',
+        'salary_max',
+        'salary_currency',
+        'salary_period',
+        'hide_salary',
+        'vacancies',
+        'min_experience_years',
+        'apply_method',
+        'external_url',
+        'apply_email',
+        'requires_cover_letter',
+        'requires_resume',
+        'meta_title',
+        'meta_description',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_remote' => 'boolean',
+            'hide_salary' => 'boolean',
+            'requires_cover_letter' => 'boolean',
+            'requires_resume' => 'boolean',
+            'is_featured' => 'boolean',
+            'is_urgent' => 'boolean',
+            'remote_type' => RemoteType::class,
+            'salary_period' => SalaryPeriod::class,
+            'apply_method' => ApplyMethod::class,
+            'status' => JobStatus::class,
+            'published_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'closed_at' => 'datetime',
+            'approved_at' => 'datetime',
+        ];
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(JobCategory::class, 'job_category_id');
+    }
+
+    public function jobType(): BelongsTo
+    {
+        return $this->belongsTo(JobType::class);
+    }
+
+    public function experienceLevel(): BelongsTo
+    {
+        return $this->belongsTo(ExperienceLevel::class);
+    }
+
+    public function educationLevel(): BelongsTo
+    {
+        return $this->belongsTo(EducationLevel::class);
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function skills(): BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class, 'job_skill')->withPivot('is_required');
+    }
+
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    public function screeningQuestions(): HasMany
+    {
+        return $this->hasMany(ScreeningQuestion::class)->orderBy('sort_order');
+    }
+}
