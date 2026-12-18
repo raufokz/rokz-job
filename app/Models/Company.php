@@ -19,7 +19,6 @@ class Company extends Model
      * Note: is_verified, trust_tier, status, and job_credits are excluded from $fillable per security rules.
      */
     protected $fillable = [
-        'owner_id',
         'name',
         'slug',
         'logo',

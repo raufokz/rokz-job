@@ -2,25 +2,29 @@
 
 namespace App\Livewire\Auth;
 
-use App\Enums\UserStatus;
-use App\Enums\UserType;
-use App\Models\CandidateProfile;
-use App\Models\User;
+use App\Actions\Auth\RegisterCandidate as RegisterCandidateAction;
 use App\Services\AuthRedirectService;
-use Illuminate\Auth\Events\Registered;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
 class RegisterCandidate extends Component
 {
     public string $name = '';
+
     public string $email = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
+
     public bool $terms = false;
 
+    /** Set on the first submit, so the error summary only appears after one. */
+    public bool $attempted = false;
+
+    /** @return array<string, mixed> */
     protected function rules(): array
     {
         return [
@@ -31,38 +35,47 @@ class RegisterCandidate extends Component
         ];
     }
 
-    public function register()
+    /** @return array<string, string> */
+    protected function validationAttributes(): array
     {
-        $this->validate();
-
-        $user = new User([
-            'name' => $this->name,
-            'email' => $this->email,
-            'password' => Hash::make($this->password),
-        ]);
-
-        $user->forceFill([
-            'user_type' => UserType::CANDIDATE->value,
-            'status' => UserStatus::ACTIVE->value,
-        ])->save();
-
-        $user->assignRole('candidate');
-
-        // Create initial candidate profile
-        CandidateProfile::create([
-            'user_id' => $user->id,
-            'is_open_to_work' => true,
-        ]);
-
-        event(new Registered($user));
-
-        Auth::login($user);
-
-        return redirect()->intended(AuthRedirectService::redirectUrl($user));
+        return [
+            'name' => __('full name'),
+            'email' => __('email'),
+            'password' => __('password'),
+            'terms' => __('terms'),
+        ];
     }
 
-    public function render()
+    /** Inline validation on blur (fields use wire:model.blur). */
+    public function updated(string $property): void
     {
-        return view('livewire.auth.register-candidate')->layout('layouts.guest');
+        if ($property === 'password_confirmation') {
+            $property = 'password';
+        }
+
+        if (array_key_exists($property, $this->rules())) {
+            $this->validateOnly($property);
+        }
+    }
+
+    public function register(RegisterCandidateAction $register): mixed
+    {
+        $this->email = mb_strtolower(trim($this->email));
+        $this->attempted = true;
+
+        $validated = $this->validate();
+
+        $user = $register->handle($validated);
+
+        Auth::login($user);
+        session()->regenerate();
+
+        return $this->redirect(AuthRedirectService::redirectUrl($user));
+    }
+
+    public function render(): View
+    {
+        return view('livewire.auth.register-candidate')
+            ->layout('layouts.guest', ['title' => __('Create your account')]);
     }
 }

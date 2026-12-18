@@ -2,18 +2,18 @@
 
 namespace App\Services;
 
+use App\Enums\UserType;
 use App\Models\User;
 
 class AuthRedirectService
 {
+    /** Where a user lands after signing in or registering. */
     public static function redirectUrl(User $user): string
     {
-        $userTypeStr = is_string($user->user_type) ? $user->user_type : $user->user_type->value;
-
-        return match ($userTypeStr) {
-            'candidate' => route('candidate.dashboard'),
-            'employer' => route('employer.dashboard'),
-            'admin' => url('/admin'),
+        return match ($user->user_type) {
+            UserType::CANDIDATE => route('candidate.dashboard'),
+            UserType::EMPLOYER => route('employer.dashboard'),
+            UserType::ADMIN => url('/admin'),
             default => route('home'),
         };
     }
