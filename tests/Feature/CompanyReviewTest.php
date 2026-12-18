@@ -48,3 +48,19 @@ it('counts a new company in the moderators review queue', function () {
     Livewire::test(ModerationQueueStats::class)
         ->assertSeeInOrder([__('Companies waiting for review'), '1']);
 });
+
+it('needs a confirmed email before an approved company can post', function () {
+    $owner = ownerOfCompanyWithStatus(CompanyStatus::APPROVED);
+    $owner->forceFill(['email_verified_at' => null])->save();
+
+    expect($owner->can('create', Job::class))->toBeFalse();
+
+    $this->actingAs($owner)
+        ->get('/employer/dashboard')
+        ->assertOk()
+        ->assertSee(__('Confirm your email address'))
+        ->assertDontSee(__('Post a job'));
+
+    $owner->markEmailAsVerified();
+    expect($owner->fresh()->can('create', Job::class))->toBeTrue();
+});

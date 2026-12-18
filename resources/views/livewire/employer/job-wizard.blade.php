@@ -2,7 +2,9 @@
     @if($blocked)
         <x-ui.empty-state
             :title="__('You cannot post jobs yet')"
-            :description="__('Jobs can be posted once a moderator approves your company.')"
+            :description="auth()->user()->hasVerifiedEmail()
+                ? __('Jobs can be posted once a moderator approves your company.')
+                : __('Confirm your email address first. Then jobs can be posted once a moderator approves your company.')"
             icon="alert"
             :actionUrl="route('employer.dashboard')"
             :actionLabel="__('Back to dashboard')"

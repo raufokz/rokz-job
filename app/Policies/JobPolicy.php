@@ -27,7 +27,9 @@ class JobPolicy
     {
         $company = $user->primaryCompany();
 
+        // Spec: register, verify email, then post.
         return $company !== null
+            && $user->hasVerifiedEmail()
             && $company->status === CompanyStatus::APPROVED
             && $user->canManageHiringAt($company->id);
     }

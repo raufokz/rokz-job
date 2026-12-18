@@ -18,6 +18,13 @@
             @endif
         </div>
 
+        @unless(auth()->user()->hasVerifiedEmail())
+            <x-ui.alert type="warning" :title="__('Confirm your email address')">
+                {{ __('You can post jobs once your email address is confirmed.') }}
+                <a href="{{ route('verification.notice') }}" class="font-semibold underline">{{ __('Send the link again') }}</a>
+            </x-ui.alert>
+        @endunless
+
         @switch($company->status)
             @case(\App\Enums\CompanyStatus::PENDING)
                 <x-ui.alert type="info" :title="__('Your company is waiting for review')">
