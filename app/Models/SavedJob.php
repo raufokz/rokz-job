@@ -10,15 +10,22 @@ class SavedJob extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['job_id'];
+    // user_id and job_id are set by the SaveJob Action only.
+    protected $fillable = [];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * A saved job may belong to any company.
+     *
+     * @return BelongsTo<Job, $this>
+     */
     public function job(): BelongsTo
     {
-        return $this->belongsTo(Job::class);
+        return $this->belongsTo(Job::class)->withoutGlobalScope(Scopes\CompanyScope::class);
     }
 }

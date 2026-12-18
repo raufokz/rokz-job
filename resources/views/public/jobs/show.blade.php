@@ -52,6 +52,8 @@
                             @endswitch
                         @endif
 
+                        <livewire:public.job-actions :job="$job" />
+
                         <dl class="space-y-2 text-sm">
                             @if($job->published_at)
                                 <div class="flex justify-between gap-4">

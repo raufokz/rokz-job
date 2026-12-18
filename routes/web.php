@@ -16,6 +16,7 @@ use App\Livewire\Auth\RegisterEmployer;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
+use App\Livewire\Candidate\SavedJobs;
 use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
 use App\Livewire\Employer\JobsIndex;
@@ -46,6 +47,9 @@ Route::get('/locations/{city}', [LandingController::class, 'city'])->where('city
 Route::get('/{category}-jobs-in-{city}', [LandingController::class, 'categoryCity'])
     ->where(['category' => '[a-z0-9-]+', 'city' => '[a-z0-9-]+'])
     ->name('landing.category-city');
+// Guests tap 'Sign in to save/report': auth stores this URL as intended, then it returns to the job.
+Route::get('/jobs/{slug}/sign-in', fn (string $slug) => redirect()->route('jobs.show', $slug))
+    ->middleware('auth')->where('slug', '[a-z0-9-]+')->name('jobs.sign-in');
 Route::get('/jobs/{slug}', JobShowController::class)->where('slug', '[a-z0-9-]+')->name('jobs.show');
 
 // Phase 4 builds the CV builder; until then it opens the candidate dashboard.
@@ -101,11 +105,12 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
     ->group(function () {
         Route::get('/dashboard', CandidateDashboard::class)->name('dashboard');
 
+        Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');
+
         // Built in Phases 4–6.
         foreach ([
             'resumes' => 'My CVs',
             'applications' => 'Applications',
-            'saved-jobs' => 'Saved jobs',
             'alerts' => 'Job alerts',
         ] as $path => $title) {
             Route::view("/{$path}", 'portal.not-built', [
