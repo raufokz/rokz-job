@@ -3,53 +3,43 @@
 namespace App\Http\Middleware;
 
 use App\Enums\UserStatus;
+use App\Enums\UserType;
+use App\Services\AuthRedirectService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Usage: EnsureUserType::class.':candidate' (several types may be listed).
+ * Signs out suspended users, and sends a user of another type to their own dashboard.
+ */
 class EnsureUserType
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  array<string>  ...$types
-     */
     public function handle(Request $request, Closure $next, string ...$types): Response
     {
-        if (! Auth::check()) {
-            return redirect()->route('login');
+        $user = $request->user();
+
+        if ($user === null) {
+            return redirect()->guest(route('login'));
         }
 
-        $user = Auth::user();
-
-        // Account suspension check
         if ($user->status === UserStatus::SUSPENDED) {
-            Auth::logout();
+            Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => __('Your account has been suspended. Please contact support.'),
+                'email' => __('Your account has been suspended. Contact support if you think this is a mistake.'),
             ]);
         }
 
-        if (empty($types)) {
+        $allowed = array_map(fn (string $type) => UserType::from($type), $types);
+
+        if ($allowed === [] || in_array($user->user_type, $allowed, true)) {
             return $next($request);
         }
 
-        $userTypeStr = is_string($user->user_type) ? $user->user_type : $user->user_type->value;
-
-        if (in_array($userTypeStr, $types, true)) {
-            return $next($request);
-        }
-
-        // Redirect based on actual user type
-        return match ($userTypeStr) {
-            'candidate' => redirect()->route('candidate.dashboard'),
-            'employer' => redirect()->route('employer.dashboard'),
-            'admin' => redirect()->to('/admin'),
-            default => abort(403, 'Unauthorized access.'),
-        };
+        return redirect()->to(AuthRedirectService::redirectUrl($user));
     }
 }

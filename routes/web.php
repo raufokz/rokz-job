@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\StyleGuideController;
+use App\Http\Middleware\EnsureUserType;
+use App\Http\Middleware\NoIndex;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\RegisterCandidate;
@@ -10,103 +12,124 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
-use App\Http\Middleware\EnsureUserType;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| Public
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::view('/', 'welcome')->name('home');
 
-// Local Environment Style Guide
+// Local-only component gallery (the controller 404s elsewhere).
 Route::get('/style-guide', StyleGuideController::class)->name('style-guide');
 
-// Guest Authentication Routes
+// Phase 3 builds job discovery; until then these go home.
+Route::redirect('/jobs', '/')->name('jobs.index');
+Route::get('/jobs/{slug}', fn () => redirect()->route('home'))->name('jobs.show');
+
+// Phase 4 builds the CV builder; until then it opens the candidate dashboard.
+Route::redirect('/cv-builder', '/candidate/dashboard')->name('cv.builder');
+
+/*
+|--------------------------------------------------------------------------
+| Guest authentication
+|--------------------------------------------------------------------------
+| Rate limits live in the components: login 5/min per email+IP,
+| registration 5/hour per IP, reset links 5/hour per IP.
+*/
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
-    Route::get('/register', RegisterCandidate::class)->name('register');
+    Route::redirect('/register', '/register/candidate')->name('register');
     Route::get('/register/candidate', RegisterCandidate::class)->name('register.candidate');
     Route::get('/register/employer', RegisterEmployer::class)->name('register.employer');
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });
 
-// Email Verification & Authenticated Common Routes
-Route::middleware('auth')->group(function () {
+/*
+|--------------------------------------------------------------------------
+| Signed in, any account type
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', NoIndex::class])->group(function () {
     Route::get('/verify-email', VerifyEmail::class)->name('verification.notice');
     Route::get('/verify-email/{id}/{hash}', VerifyEmailController::class)
         ->middleware(['signed', 'throttle:6,1'])
         ->name('verification.verify');
 
-    Route::post('/logout', function () {
-        Auth::logout();
-        session()->invalidate();
-        session()->regenerateToken();
-        return redirect()->route('login');
+    Route::post('/logout', function (Request $request) {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
     })->name('logout');
 });
 
-// Candidate Portal Routes
-Route::middleware(['auth', EnsureUserType::class.':candidate'])->prefix('candidate')->group(function () {
-    Route::get('/dashboard', CandidateDashboard::class)->name('candidate.dashboard');
+/*
+|--------------------------------------------------------------------------
+| Candidate portal
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/resumes', function () {
-        return view('livewire.candidate.dashboard');
-    })->name('candidate.resumes');
+Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
+    ->prefix('candidate')
+    ->name('candidate.')
+    ->group(function () {
+        Route::get('/dashboard', CandidateDashboard::class)->name('dashboard');
 
-    Route::get('/applications', function () {
-        return view('livewire.candidate.dashboard');
-    })->name('candidate.applications');
+        // Built in Phases 4–6.
+        foreach ([
+            'resumes' => 'My CVs',
+            'applications' => 'Applications',
+            'saved-jobs' => 'Saved jobs',
+            'alerts' => 'Job alerts',
+        ] as $path => $title) {
+            Route::view("/{$path}", 'portal.not-built', [
+                'title' => $title,
+                'back' => '/candidate/dashboard',
+            ])->name($path);
+        }
+    });
 
-    Route::get('/saved-jobs', function () {
-        return view('livewire.candidate.dashboard');
-    })->name('candidate.saved-jobs');
+/*
+|--------------------------------------------------------------------------
+| Employer portal
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/alerts', function () {
-        return view('livewire.candidate.dashboard');
-    })->name('candidate.alerts');
-});
+Route::middleware(['auth', EnsureUserType::class.':employer', NoIndex::class])
+    ->prefix('employer')
+    ->name('employer.')
+    ->group(function () {
+        Route::get('/dashboard', EmployerDashboard::class)->name('dashboard');
 
-// Free ATS CV Builder Wedge Route
-Route::get('/cv-builder', function () {
-    return redirect()->route('candidate.dashboard');
-})->name('cv.builder');
+        // Built in Phases 2 and 5.
+        foreach ([
+            'jobs' => ['jobs', 'Jobs'],
+            'jobs/create' => ['jobs.create', 'Post a job'],
+            'applicants' => ['applicants', 'Applicants'],
+            'company' => ['company', 'Company'],
+        ] as $path => [$name, $title]) {
+            Route::view("/{$path}", 'portal.not-built', [
+                'title' => $title,
+                'back' => '/employer/dashboard',
+            ])->name($name);
+        }
+    });
 
-// Employer Portal Routes
-Route::middleware(['auth', EnsureUserType::class.':employer'])->prefix('employer')->group(function () {
-    Route::get('/dashboard', EmployerDashboard::class)->name('employer.dashboard');
+/*
+|--------------------------------------------------------------------------
+| Admin
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/jobs', function () {
-        return view('livewire.employer.dashboard');
-    })->name('employer.jobs');
-
-    Route::get('/jobs/create', function () {
-        return view('livewire.employer.dashboard');
-    })->name('employer.jobs.create');
-
-    Route::get('/applicants', function () {
-        return view('livewire.employer.dashboard');
-    })->name('employer.applicants');
-
-    Route::get('/company', function () {
-        return view('livewire.employer.dashboard');
-    })->name('employer.company');
-});
-
-// Admin Portal Route
-Route::middleware(['auth', EnsureUserType::class.':admin'])->get('/admin', \App\Livewire\Admin\Dashboard::class)->name('admin.dashboard');
-
-// Public Job Listing Routes (Stubs)
-Route::get('/jobs', function () {
-    return redirect()->route('home');
-})->name('jobs.index');
-
-Route::get('/jobs/{slug}', function ($slug) {
-    return redirect()->route('home');
-})->name('jobs.show');
+Route::middleware(['auth', EnsureUserType::class.':admin', NoIndex::class])
+    ->get('/admin', \App\Livewire\Admin\Dashboard::class)
+    ->name('admin.dashboard');

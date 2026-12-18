@@ -1,41 +1,18 @@
-<x-ui.card padding="p-8">
-    <div class="mb-6 text-center">
-        <h2 class="text-2xl font-bold text-ink">Set new password</h2>
-        <p class="text-xs text-slate mt-1">
-            Enter your email and your new password below.
-        </p>
+<x-ui.card>
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-ink">{{ __('Choose a new password') }}</h1>
     </div>
 
-    <form wire:submit="resetPassword" class="space-y-4">
-        <input type="hidden" wire:model="token">
+    <form wire:submit="resetPassword" class="space-y-4" novalidate>
+        <x-ui.error-summary :show="$errors->any()" :fields="['email' => '', 'password' => '']" />
 
-        <x-ui.input
-            label="Email Address"
-            type="email"
-            wire:model="email"
-            :error="$errors->first('email')"
-            required
-        />
+        <x-ui.input :label="__('Email')" type="email" wire:model="email" :error="$errors->first('email')" autocomplete="email" inputmode="email" required />
+        <x-ui.input :label="__('New password')" type="password" wire:model="password" :error="$errors->first('password')" :hint="__('At least 8 characters.')" autocomplete="new-password" required />
+        <x-ui.input :label="__('Confirm new password')" type="password" wire:model="password_confirmation" autocomplete="new-password" required />
 
-        <x-ui.input
-            label="New Password"
-            type="password"
-            wire:model="password"
-            :error="$errors->first('password')"
-            placeholder="••••••••"
-            required
-        />
-
-        <x-ui.input
-            label="Confirm New Password"
-            type="password"
-            wire:model="password_confirmation"
-            placeholder="••••••••"
-            required
-        />
-
-        <x-ui.button type="submit" variant="primary" size="lg" class="w-full">
-            Reset Password
+        <x-ui.button type="submit" size="lg" class="w-full" wire:loading.attr="disabled" wire:target="resetPassword">
+            <span wire:loading.remove wire:target="resetPassword">{{ __('Save new password') }}</span>
+            <span wire:loading wire:target="resetPassword">{{ __('Saving…') }}</span>
         </x-ui.button>
     </form>
 </x-ui.card>

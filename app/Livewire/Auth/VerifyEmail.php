@@ -30,6 +30,6 @@ class VerifyEmail extends Component
 
     public function render()
     {
-        return view('livewire.auth.verify-email')->layout('layouts.guest');
+        return view('livewire.auth.verify-email')->layout('layouts.guest', ['title' => __('Verify your email')]);
     }
 }

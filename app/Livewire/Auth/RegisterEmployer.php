@@ -3,6 +3,7 @@
 namespace App\Livewire\Auth;
 
 use App\Actions\Auth\RegisterEmployer as RegisterEmployerAction;
+use App\Livewire\Concerns\ThrottlesByIp;
 use App\Services\AuthRedirectService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,8 @@ use Livewire\Component;
 
 class RegisterEmployer extends Component
 {
+    use ThrottlesByIp;
+
     public string $name = '';
 
     public string $company_name = '';
@@ -72,6 +75,9 @@ class RegisterEmployer extends Component
         $this->attempted = true;
 
         $validated = $this->validate();
+
+        // 5 accounts per hour per IP.
+        $this->throttleByIp('register', 5, 3600, 'email');
 
         $user = $register->handle($validated);
 

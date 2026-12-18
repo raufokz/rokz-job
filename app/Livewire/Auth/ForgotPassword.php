@@ -2,38 +2,52 @@
 
 namespace App\Livewire\Auth;
 
+use App\Livewire\Concerns\ThrottlesByIp;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Password;
 use Livewire\Component;
 
 class ForgotPassword extends Component
 {
-    public string $email = '';
-    public string $status = '';
+    use ThrottlesByIp;
 
+    public string $email = '';
+
+    public bool $sent = false;
+
+    public bool $attempted = false;
+
+    /** @return array<string, mixed> */
     protected function rules(): array
     {
-        return [
-            'email' => ['required', 'string', 'email'],
-        ];
+        return ['email' => ['required', 'string', 'email']];
     }
 
-    public function sendResetLink()
+    /** @return array<string, string> */
+    protected function validationAttributes(): array
     {
+        return ['email' => __('email')];
+    }
+
+    public function sendResetLink(): void
+    {
+        $this->email = mb_strtolower(trim($this->email));
+        $this->attempted = true;
+
         $this->validate();
 
-        $response = Password::sendResetLink(
-            $this->only('email')
-        );
+        // 5 requests per hour per IP.
+        $this->throttleByIp('password-reset', 5, 3600, 'email');
 
-        if ($response === Password::RESET_LINK_SENT) {
-            $this->status = trans($response);
-        } else {
-            $this->addError('email', trans($response));
-        }
+        // The same answer whether or not the address has an account, so the form
+        // cannot be used to find out who is registered.
+        Password::sendResetLink(['email' => $this->email]);
+
+        $this->sent = true;
     }
 
-    public function render()
+    public function render(): View
     {
-        return view('livewire.auth.forgot-password')->layout('layouts.guest');
+        return view('livewire.auth.forgot-password')->layout('layouts.guest', ['title' => __('Reset your password')]);
     }
 }
