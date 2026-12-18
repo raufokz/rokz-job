@@ -9,7 +9,18 @@ $titleId = $name.'-title';
 @endphp
 
 <div
-    x-data="{ open: false }"
+    x-data="{ open: false, opener: null }"
+    {{-- Same focus handling as x-ui.modal: into the panel on open, back to the opener on close. --}}
+    x-init="$watch('open', value => {
+        if (value) {
+            opener = document.activeElement;
+            const into = () => { if (open && ! $refs.panel.contains(document.activeElement)) $focus.within($refs.panel).first() };
+            $nextTick(() => requestAnimationFrame(into));
+            setTimeout(into, 250);
+        } else if (opener && document.contains(opener)) {
+            $nextTick(() => opener.focus());
+        }
+    })"
     x-on:open-sheet.window="if ($event.detail === '{{ $name }}') open = true"
     x-on:close-sheet.window="if ($event.detail === '{{ $name }}') open = false"
     x-on:keydown.escape.window="open = false"
@@ -28,6 +39,7 @@ $titleId = $name.'-title';
     <div class="fixed inset-y-0 {{ $side === 'left' ? 'left-0' : 'right-0' }} flex w-full max-w-md">
         <div
             x-show="open"
+            x-ref="panel"
             x-trap.noscroll="open"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="{{ $side === 'left' ? '-translate-x-full' : 'translate-x-full' }}"

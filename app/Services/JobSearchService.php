@@ -6,8 +6,8 @@ use App\Models\Job;
 use App\Models\Scopes\CompanyScope;
 use App\Services\Search\JobFilters;
 use App\Services\Search\SearchDriver;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * The only way public pages find jobs (CLAUDE.md rule 7). Live jobs only, every company.

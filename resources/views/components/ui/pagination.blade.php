@@ -2,12 +2,13 @@
     Usage: <x-ui.pagination :paginator="$jobs" />
     Works with LengthAwarePaginator and simple Paginator, inside Livewire (WithPagination) or plain pages.
     On a phone it shows Previous / "Page X of Y" / Next; from sm up it also lists the page numbers.
+    :links="true" renders real links even inside Livewire, so crawlers can follow public listings.
 --}}
-@props(['paginator'])
+@props(['paginator', 'links' => false])
 
 @if($paginator->hasPages())
     @php
-        $isLivewire = isset($this) && method_exists($this, 'gotoPage');
+        $isLivewire = ! $links && isset($this) && method_exists($this, 'gotoPage');
         $pageName = $paginator->getPageName();
         $current = $paginator->currentPage();
         $last = method_exists($paginator, 'lastPage') ? $paginator->lastPage() : null;

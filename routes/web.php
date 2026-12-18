@@ -17,6 +17,7 @@ use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
 use App\Livewire\Employer\JobsIndex;
 use App\Livewire\Employer\JobWizard;
+use App\Livewire\Public\JobsIndex as PublicJobsIndex;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -33,8 +34,9 @@ Route::get('/robots.txt', RobotsController::class)->name('robots');
 // Local-only component gallery (the controller 404s elsewhere).
 Route::get('/style-guide', StyleGuideController::class)->name('style-guide');
 
-// Phase 3 builds job discovery; until then these go home.
-Route::redirect('/jobs', '/')->name('jobs.index');
+Route::get('/jobs', PublicJobsIndex::class)->middleware('throttle:search')->name('jobs.index');
+
+// Built in the next Phase 3 step.
 Route::get('/jobs/{slug}', fn () => redirect()->route('home'))->name('jobs.show');
 
 // Phase 4 builds the CV builder; until then it opens the candidate dashboard.

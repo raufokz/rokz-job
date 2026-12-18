@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Services\Search\MysqlFulltextDriver;
 use App\Services\Search\SearchDriver;
+use App\Support\SearchRateLimit;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // CLAUDE.md: search 60/min per IP. Livewire filter changes share this budget (SearchRateLimit).
+        RateLimiter::for(SearchRateLimit::LIMITER, fn (Request $request) => Limit::perMinute((int) config('rokz.search.per_minute'))
+            ->by(SearchRateLimit::limiterKey((string) $request->ip())));
     }
 }
