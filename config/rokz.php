@@ -31,6 +31,13 @@ return [
         'sitemap_path' => env('ROKZ_SITEMAP_PATH', public_path('sitemap.xml')),
     ],
 
+    'cvs' => [
+        'disk' => env('ROKZ_CV_DISK', 'cvs-local'),
+        'max_kb' => 5120,
+        // Signed download links and the storage URLs behind them live this long.
+        'url_minutes' => 5,
+    ],
+
     'companies' => [
         // Email domains that never prove ownership of a company website.
         'free_email_domains' => [

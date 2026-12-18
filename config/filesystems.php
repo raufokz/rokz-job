@@ -47,6 +47,31 @@ return [
             'report' => false,
         ],
 
+        // CVs and rendered CV PDFs. Private: never served directly, only through
+        // short-lived temporary URLs from the signed download route.
+        'cvs-local' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/cvs'),
+            'visibility' => 'private',
+            'serve' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
+        // Production: a private Cloudflare R2 bucket (needs league/flysystem-aws-s3-v3).
+        'cvs-r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_CV_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
