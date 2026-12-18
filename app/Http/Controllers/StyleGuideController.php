@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RemoteType;
 use App\Enums\SalaryPeriod;
 use App\Models\City;
 use App\Models\Company;
@@ -24,7 +25,7 @@ class StyleGuideController extends Controller
         $sampleJob = new Job([
             'title' => 'Sample job title for layout checks',
             'slug' => 'sample-job',
-            'is_remote' => true,
+            'remote_type' => RemoteType::HYBRID,
             'salary_min' => 150000,
             'salary_max' => 250000,
             'salary_currency' => 'PKR',
