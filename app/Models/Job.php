@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\ApplyMethod;
+use App\Enums\CompanyStatus;
 use App\Enums\JobStatus;
 use App\Enums\RemoteType;
 use App\Enums\SalaryPeriod;
 use App\Models\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -143,6 +146,20 @@ class Job extends Model
     public function screeningQuestions(): HasMany
     {
         return $this->hasMany(ScreeningQuestion::class)->orderBy('sort_order');
+    }
+
+    /**
+     * What candidates may see: approved, not past expiry, from an approved company.
+     * Public listings (Phase 3) start from this scope.
+     *
+     * @param  Builder<Job>  $query
+     */
+    #[Scope]
+    protected function live(Builder $query): void
+    {
+        $query->where('jobs.status', JobStatus::APPROVED)
+            ->where(fn (Builder $q) => $q->whereNull('jobs.expires_at')->orWhere('jobs.expires_at', '>', now()))
+            ->whereHas('company', fn (Builder $q) => $q->where('status', CompanyStatus::APPROVED));
     }
 
     /** "PKR 80,000 – 120,000 per month", or null when the employer hides it or gave none. */
