@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\City;
+use App\Models\Company;
 use App\Models\Job;
 use App\Models\JobCategory;
 use App\Services\LandingPageService;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->lahore = City::factory()->create(['name' => 'Lahore', 'slug' => 'lahore']);
@@ -88,4 +90,22 @@ it('counts the gate on live jobs only', function () {
     liveIn($this->lahore, count: 3, extra: ['expires_at' => now()->subDay()]);
 
     expect(app(LandingPageService::class)->indexableCities())->toBeEmpty();
+});
+
+it('runs a fixed number of queries for a landing page', function () {
+    $count = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/locations/lahore')->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+
+    liveIn($this->lahore, $this->software, 2);
+    $few = $count();
+    foreach (range(1, 8) as $i) {
+        liveIn($this->lahore, JobCategory::factory()->create(), 1, ['company_id' => Company::factory()->create()->id]);
+    }
+
+    expect($count())->toBe($few);
 });
