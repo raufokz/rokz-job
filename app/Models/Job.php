@@ -15,6 +15,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property JobStatus $status
+ * @property RemoteType $remote_type
+ * @property SalaryPeriod $salary_period
+ * @property ApplyMethod $apply_method
+ */
 #[ScopedBy([CompanyScope::class])]
 class Job extends Model
 {
@@ -75,6 +81,7 @@ class Job extends Model
         ];
     }
 
+    /** @return BelongsTo<Company, $this> */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
@@ -105,6 +112,7 @@ class Job extends Model
         return $this->belongsTo(EducationLevel::class);
     }
 
+    /** @return BelongsTo<City, $this> */
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
@@ -128,5 +136,27 @@ class Job extends Model
     public function screeningQuestions(): HasMany
     {
         return $this->hasMany(ScreeningQuestion::class)->orderBy('sort_order');
+    }
+
+    /** "PKR 80,000 – 120,000 per month", or null when the employer hides it or gave none. */
+    public function salaryLabel(): ?string
+    {
+        if ($this->hide_salary || $this->salary_min === null) {
+            return null;
+        }
+
+        $amount = number_format((float) $this->salary_min);
+
+        if ($this->salary_max !== null && (float) $this->salary_max > (float) $this->salary_min) {
+            $amount .= ' – '.number_format((float) $this->salary_max);
+        }
+
+        return trim($this->salary_currency.' '.$amount.' '.$this->salary_period->label());
+    }
+
+    /** "Lahore · Hybrid". Expects city to be eager-loaded on lists. */
+    public function locationLabel(): string
+    {
+        return collect([$this->city?->name, $this->remote_type->label()])->filter()->implode(' · ');
     }
 }

@@ -8,6 +8,7 @@ use App\Enums\CompanySize;
 use App\Models\City;
 use App\Models\Company;
 use App\Models\Industry;
+use App\Support\RichText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
@@ -68,7 +69,7 @@ class CompanyProfile extends Component
             'phone' => (string) $company->phone,
             'linkedin' => (string) $company->linkedin,
             // Stored as purified HTML; edited as plain text with line breaks.
-            'about' => trim(html_entity_decode(strip_tags(preg_replace('/<br\s*\/?>/i', "\n", (string) $company->about)))),
+            'about' => RichText::toPlainText($company->about),
         ]);
     }
 

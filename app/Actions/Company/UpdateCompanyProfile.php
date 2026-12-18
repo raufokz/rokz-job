@@ -52,7 +52,7 @@ class UpdateCompanyProfile
                 'country_id' => City::query()->whereKey($data['city_id'])->value('country_id'),
                 'phone' => $data['phone'] ?: null,
                 'linkedin' => $data['linkedin'] ?: null,
-                'about' => RichText::clean(nl2br(e($data['about']), false)),
+                'about' => RichText::fromPlainText($data['about']),
             ]);
 
             if ($logo) {
