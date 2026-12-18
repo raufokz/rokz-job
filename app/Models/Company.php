@@ -65,6 +65,11 @@ class Company extends Model
         return $this->hasMany(Job::class);
     }
 
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
     public function industry(): BelongsTo
     {
         return $this->belongsTo(Industry::class);

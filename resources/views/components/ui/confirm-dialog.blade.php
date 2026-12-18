@@ -1,27 +1,31 @@
+{{--
+    Destructive confirmation. The description must name the consequence, e.g.
+    "Close this job? 42 applicants will no longer be able to apply." It has no default on purpose.
+--}}
 @props([
     'name' => 'confirm',
-    'title' => 'Are you sure?',
-    'description' => 'This action cannot be undone.',
-    'confirmText' => 'Confirm',
-    'cancelText' => 'Cancel',
+    'title',
+    'description',
+    'confirmText' => null,
+    'cancelText' => null,
     'onConfirm' => null,
 ])
 
 <x-ui.modal :name="$name" :title="$title" maxWidth="md">
-    <p class="text-sm text-slate mb-6">{{ $description }}</p>
+    <p class="text-base text-slate">{{ $description }}</p>
 
-    <div class="flex items-center justify-end gap-3">
+    <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         <x-ui.button variant="secondary" x-on:click="$dispatch('close-modal', '{{ $name }}')">
-            {{ $cancelText }}
+            {{ $cancelText ?? __('Cancel') }}
         </x-ui.button>
 
         @if($onConfirm)
             <x-ui.button variant="danger" wire:click="{{ $onConfirm }}" x-on:click="$dispatch('close-modal', '{{ $name }}')">
-                {{ $confirmText }}
+                {{ $confirmText ?? __('Confirm') }}
             </x-ui.button>
         @else
             <x-ui.button variant="danger" x-on:click="$dispatch('confirm-action', '{{ $name }}'); $dispatch('close-modal', '{{ $name }}')">
-                {{ $confirmText }}
+                {{ $confirmText ?? __('Confirm') }}
             </x-ui.button>
         @endif
     </div>

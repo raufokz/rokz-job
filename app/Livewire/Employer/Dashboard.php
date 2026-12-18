@@ -2,21 +2,21 @@
 
 namespace App\Livewire\Employer;
 
-use App\Models\Application;
-use App\Models\Job;
+use App\Enums\JobStatus;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class Dashboard extends Component
 {
-    public function render()
+    public function render(): View
     {
-        $user = auth()->user();
-        $company = $user->primaryCompany();
+        // Counts go through the company's own relations; CompanyScope still applies to both.
+        $company = auth()->user()->primaryCompany()?->loadCount([
+            'jobs as live_jobs_count' => fn ($query) => $query->where('status', JobStatus::APPROVED),
+            'applications',
+        ]);
 
-        return view('livewire.employer.dashboard', [
-            'company' => $company,
-            'activeJobsCount' => $company ? Job::withoutGlobalScopes()->where('company_id', $company->id)->where('status', 'approved')->count() : 0,
-            'totalApplicantsCount' => $company ? Application::withoutGlobalScopes()->where('company_id', $company->id)->count() : 0,
-        ])->layout('layouts.app');
+        return view('livewire.employer.dashboard', ['company' => $company])
+            ->layout('layouts.app', ['title' => __('Dashboard')]);
     }
 }

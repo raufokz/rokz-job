@@ -4,49 +4,57 @@
     'side' => 'right', // right, left
 ])
 
+@php
+$titleId = $name.'-title';
+@endphp
+
 <div
     x-data="{ open: false }"
     x-on:open-sheet.window="if ($event.detail === '{{ $name }}') open = true"
     x-on:close-sheet.window="if ($event.detail === '{{ $name }}') open = false"
     x-on:keydown.escape.window="open = false"
     x-show="open"
+    x-cloak
     class="fixed inset-0 z-50 overflow-hidden"
-    style="display: none;"
 >
-    <!-- Overlay -->
     <div
         x-show="open"
-        x-transition:enter="ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-ink/50 backdrop-blur-xs"
+        x-transition.opacity.duration.200ms
+        class="fixed inset-0 bg-ink/50"
         x-on:click="open = false"
+        aria-hidden="true"
     ></div>
 
-    <div class="fixed inset-y-0 {{ $side === 'left' ? 'left-0' : 'right-0' }} max-w-full flex pl-10">
+    <div class="fixed inset-y-0 {{ $side === 'left' ? 'left-0' : 'right-0' }} flex w-full max-w-md">
         <div
             x-show="open"
-            x-transition:enter="transform transition ease-in-out duration-300"
+            x-trap.noscroll="open"
+            x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="{{ $side === 'left' ? '-translate-x-full' : 'translate-x-full' }}"
             x-transition:enter-end="translate-x-0"
-            x-transition:leave="transform transition ease-in-out duration-300"
+            x-transition:leave="transition ease-out duration-200"
             x-transition:leave-start="translate-x-0"
             x-transition:leave-end="{{ $side === 'left' ? '-translate-x-full' : 'translate-x-full' }}"
-            class="w-screen max-w-md bg-canvas border-l border-line shadow-md flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            @if($title) aria-labelledby="{{ $titleId }}" @endif
+            class="w-full bg-canvas {{ $side === 'left' ? 'border-r' : 'border-l' }} border-line shadow-md flex flex-col"
         >
             @if($title)
-                <div class="px-6 py-4 border-b border-line flex items-center justify-between">
-                    <h3 class="text-base font-bold text-ink">{{ $title }}</h3>
-                    <button x-on:click="open = false" class="text-slate hover:text-ink">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <div class="px-4 sm:px-6 py-3 border-b border-line flex items-center justify-between gap-4">
+                    <h2 id="{{ $titleId }}" class="text-lg font-semibold text-ink">{{ $title }}</h2>
+                    <button
+                        type="button"
+                        x-on:click="open = false"
+                        aria-label="{{ __('Close') }}"
+                        class="-mr-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-controls text-slate hover:text-ink hover:bg-wash"
+                    >
+                        <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
             @endif
 
-            <div class="p-6 flex-1 overflow-y-auto">
+            <div class="p-4 sm:p-6 flex-1 overflow-y-auto">
                 {{ $slot }}
             </div>
         </div>

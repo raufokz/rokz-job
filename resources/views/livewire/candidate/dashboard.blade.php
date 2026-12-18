@@ -1,57 +1,36 @@
-<div>
-    <!-- Page Header -->
-    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-ink">Candidate Dashboard</h1>
-            <p class="text-xs text-slate mt-1">Welcome back, {{ $user->name }}! Manage your resumes, applications, and job alerts.</p>
+            <h1 class="text-2xl font-bold text-ink">{{ __('Welcome, :name', ['name' => $user->name]) }}</h1>
+            <p class="text-base text-slate mt-1">{{ __('Your CVs, applications and saved jobs in one place.') }}</p>
         </div>
-        <div>
-            <a href="{{ route('cv.builder') }}">
-                <x-ui.button variant="primary" size="md">
-                    + Build New ATS Resume
-                </x-ui.button>
-            </a>
-        </div>
+        <x-ui.button :href="route('cv.builder')">{{ __('Build a CV') }}</x-ui.button>
     </div>
 
-    <!-- Stats Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-        <x-ui.stat label="Resumes Created" :value="$resumesCount" trend="0 new" trendDirection="neutral" />
-        <x-ui.stat label="Applications Sent" :value="$applicationsCount" trend="0 this week" trendDirection="neutral" />
-        <x-ui.stat label="Saved Jobs" value="0" trend="0 total" trendDirection="neutral" />
-    </div>
+    <section aria-label="{{ __('Summary') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <x-ui.stat :label="__('CVs')" :value="$user->resumes_count" />
+        <x-ui.stat :label="__('Applications')" :value="$user->applications_count" />
+        <x-ui.stat :label="__('Saved jobs')" :value="$user->saved_jobs_count" />
+    </section>
 
-    <!-- Main Content Sections -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Left 2 Cols: Recent Applications -->
-        <div class="lg:col-span-2 space-y-6">
-            <x-ui.card title="Recent Applications">
-                @if($applicationsCount > 0)
-                    <p class="text-xs text-slate">Your submitted job applications will appear here.</p>
-                @else
-                    <x-ui.empty-state
-                        title="No job applications yet"
-                        description="Browse active jobs across Pakistan and apply directly using your ROKZ ATS resume."
-                        icon="briefcase"
-                        actionUrl="{{ route('jobs.index') }}"
-                        actionLabel="Search Open Jobs"
-                    />
-                @endif
-            </x-ui.card>
-        </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <x-ui.card :title="__('Recent applications')" class="lg:col-span-2">
+            @if($user->applications_count === 0)
+                <x-ui.empty-state
+                    :title="__('No applications yet')"
+                    :description="__('When you apply for a job, you will see where it stands here.')"
+                    icon="briefcase"
+                    :actionUrl="route('jobs.index')"
+                    :actionLabel="__('Find jobs')"
+                />
+            @else
+                <x-ui.button :href="route('candidate.applications')" variant="outline">{{ __('See all applications') }}</x-ui.button>
+            @endif
+        </x-ui.card>
 
-        <!-- Right 1 Col: Quick Tools & Profile Card -->
-        <div class="space-y-6">
-            <x-ui.card title="Free ATS CV Builder">
-                <p class="text-xs text-slate mb-4">
-                    Create a high-scoring, ATS-formatted resume template designed specifically to pass recruiter screeners.
-                </p>
-                <a href="{{ route('cv.builder') }}">
-                    <x-ui.button variant="primary" size="md" class="w-full">
-                        Open CV Builder
-                    </x-ui.button>
-                </a>
-            </x-ui.card>
-        </div>
+        <x-ui.card :title="__('Free ATS CV builder')">
+            <p class="text-base text-slate">{{ __('Build a CV that applicant tracking systems can read, then apply with it in two taps.') }}</p>
+            <x-ui.button :href="route('cv.builder')" variant="outline" class="w-full mt-4">{{ __('Open the CV builder') }}</x-ui.button>
+        </x-ui.card>
     </div>
 </div>

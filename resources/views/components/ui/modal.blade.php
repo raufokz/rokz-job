@@ -2,18 +2,18 @@
     'name' => 'modal',
     'title' => null,
     'show' => false,
-    'maxWidth' => '2xl',
+    'maxWidth' => 'lg',
 ])
 
 @php
 $maxWidthClasses = match($maxWidth) {
     'sm' => 'sm:max-w-sm',
     'md' => 'sm:max-w-md',
-    'lg' => 'sm:max-w-lg',
     'xl' => 'sm:max-w-xl',
     '2xl' => 'sm:max-w-2xl',
-    default => 'sm:max-w-2xl',
+    default => 'sm:max-w-lg',
 };
+$titleId = $name.'-title';
 @endphp
 
 <div
@@ -22,43 +22,41 @@ $maxWidthClasses = match($maxWidth) {
     x-on:close-modal.window="if ($event.detail === '{{ $name }}') open = false"
     x-on:keydown.escape.window="open = false"
     x-show="open"
-    class="fixed inset-0 z-50 overflow-y-auto px-4 py-6 sm:px-0 flex items-center justify-center"
-    style="display: none;"
+    x-cloak
+    class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:px-4"
 >
-    <!-- Overlay -->
     <div
         x-show="open"
-        x-transition:enter="ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-ink/50 backdrop-blur-xs"
+        x-transition.opacity.duration.200ms
+        class="fixed inset-0 bg-ink/50"
         x-on:click="open = false"
+        aria-hidden="true"
     ></div>
 
-    <!-- Modal Box -->
     <div
         x-show="open"
-        x-transition:enter="ease-out duration-200"
-        x-transition:enter-start="opacity-0 scale-95"
-        x-transition:enter-end="opacity-100 scale-100"
-        x-transition:leave="ease-in duration-150"
-        x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-95"
-        class="bg-canvas border border-line rounded-cards shadow-md overflow-hidden transform transition-all w-full {{ $maxWidthClasses }} z-10"
+        x-trap.noscroll="open"
+        x-transition.opacity.duration.200ms
+        role="dialog"
+        aria-modal="true"
+        @if($title) aria-labelledby="{{ $titleId }}" @endif
+        class="relative w-full {{ $maxWidthClasses }} max-h-full overflow-y-auto bg-canvas border border-line rounded-t-cards sm:rounded-cards shadow-md"
     >
         @if($title)
-            <div class="px-6 py-4 border-b border-line flex items-center justify-between">
-                <h3 class="text-base font-bold text-ink">{{ $title }}</h3>
-                <button x-on:click="open = false" class="text-slate hover:text-ink">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            <div class="px-4 sm:px-6 py-3 border-b border-line flex items-center justify-between gap-4">
+                <h2 id="{{ $titleId }}" class="text-lg font-semibold text-ink">{{ $title }}</h2>
+                <button
+                    type="button"
+                    x-on:click="open = false"
+                    aria-label="{{ __('Close') }}"
+                    class="-mr-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-controls text-slate hover:text-ink hover:bg-wash"
+                >
+                    <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
         @endif
 
-        <div class="p-6">
+        <div class="p-4 sm:p-6">
             {{ $slot }}
         </div>
     </div>
