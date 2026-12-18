@@ -128,8 +128,6 @@ Route::middleware(['auth', EnsureUserType::class.':employer', NoIndex::class])
 |--------------------------------------------------------------------------
 | Admin
 |--------------------------------------------------------------------------
+| /admin is the Filament panel (App\Providers\Filament\AdminPanelProvider),
+| limited to super_admin and moderator by User::canAccessPanel().
 */
-
-Route::middleware(['auth', EnsureUserType::class.':admin', NoIndex::class])
-    ->get('/admin', \App\Livewire\Admin\Dashboard::class)
-    ->name('admin.dashboard');

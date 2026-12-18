@@ -6,6 +6,8 @@ use App\Enums\UserStatus;
 use App\Enums\UserType;
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -16,7 +18,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
@@ -72,6 +74,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
     {
         $this->notify(new ResetPassword($token));
+    }
+
+    /** /admin is for active admin accounts holding the super_admin or moderator role. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin()
+            && $this->status === UserStatus::ACTIVE
+            && $this->hasAnyRole(['super_admin', 'moderator']);
     }
 
     public function isCandidate(): bool
