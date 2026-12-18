@@ -16,7 +16,7 @@
 
   /* One focus ring for every interactive element: 2px primary, 2px offset. */
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid theme(colors.primary.DEFAULT);
     outline-offset: 2px;
   }
 
