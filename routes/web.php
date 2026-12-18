@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Public\CompanyController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\JobShowController;
 use App\Http\Controllers\Public\RobotsController;
@@ -36,6 +37,8 @@ Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/style-guide', StyleGuideController::class)->name('style-guide');
 
 Route::get('/jobs', PublicJobsIndex::class)->middleware('throttle:search')->name('jobs.index');
+Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('companies.show');
 Route::get('/jobs/{slug}', JobShowController::class)->where('slug', '[a-z0-9-]+')->name('jobs.show');
 
 // Phase 4 builds the CV builder; until then it opens the candidate dashboard.

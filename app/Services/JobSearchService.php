@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Company;
 use App\Models\Job;
 use App\Models\Scopes\CompanyScope;
 use App\Services\Search\JobFilters;
@@ -32,6 +33,20 @@ class JobSearchService
             ->with(self::CARD_RELATIONS)
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * One company's live jobs, for its public page.
+     *
+     * @return LengthAwarePaginator<int, Job>
+     */
+    public function forCompany(Company $company, int $page = 1): LengthAwarePaginator
+    {
+        return $this->query(new JobFilters)
+            ->where('jobs.company_id', $company->id)
+            ->with(self::CARD_RELATIONS)
+            ->paginate(config('rokz.search.per_page'), ['jobs.*'], 'page', $page)
+            ->withPath(route('companies.show', $company->slug));
     }
 
     /** @return LengthAwarePaginator<int, Job> */

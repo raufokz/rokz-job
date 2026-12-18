@@ -65,6 +65,11 @@ class Company extends Model
             ->withTimestamps();
     }
 
+    /**
+     * Careful: Job carries CompanyScope. Public pages go through JobSearchService instead.
+     *
+     * @return HasMany<Job, $this>
+     */
     public function jobs(): HasMany
     {
         return $this->hasMany(Job::class);
@@ -75,11 +80,13 @@ class Company extends Model
         return $this->hasMany(Application::class);
     }
 
+    /** @return BelongsTo<Industry, $this> */
     public function industry(): BelongsTo
     {
         return $this->belongsTo(Industry::class);
     }
 
+    /** @return BelongsTo<City, $this> */
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
