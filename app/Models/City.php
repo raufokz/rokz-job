@@ -12,6 +12,7 @@ class City extends Model
 
     protected $fillable = ['country_id', 'name', 'slug', 'lat', 'lng', 'jobs_count'];
 
+    /** @return BelongsTo<Country, $this> */
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);

@@ -1,10 +1,12 @@
 {{--
     The body of a job page: header facts and the four text sections.
-    Shared by the employer preview now and the public job page (Phase 3).
+    Shared by the employer preview (heading level 2) and the public job page (level 1).
     Expects company, category, jobType, experienceLevel, educationLevel and city eager-loaded.
     Text sections are purified on save (RichText), which is what makes {!! !!} safe here.
 --}}
-@props(['job'])
+@props(['job', 'headingLevel' => 2])
+@php($titleTag = $headingLevel === 1 ? 'h1' : 'h2')
+@php($sectionTag = $headingLevel === 1 ? 'h2' : 'h3')
 
 <article class="space-y-6">
     <header class="flex items-start gap-4">
@@ -16,7 +18,7 @@
             @endif
         </div>
         <div class="min-w-0">
-            <h2 class="text-2xl font-bold text-ink break-words">{{ $job->title }}</h2>
+            <{{ $titleTag }} class="text-2xl sm:text-3xl font-bold text-ink break-words">{{ $job->title }}</{{ $titleTag }}>
             <p class="text-base text-slate mt-1">{{ $job->company?->name }}</p>
         </div>
     </header>
@@ -61,7 +63,7 @@
     ] as $field => $heading)
         @if($job->{$field})
             <section class="space-y-2">
-                <h3 class="text-lg font-semibold text-ink">{{ $heading }}</h3>
+                <{{ $sectionTag }} class="text-lg font-semibold text-ink">{{ $heading }}</{{ $sectionTag }}>
                 <div class="rich-text text-base text-ink">{!! $job->{$field} !!}</div>
             </section>
         @endif

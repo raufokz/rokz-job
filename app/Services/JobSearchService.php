@@ -7,6 +7,7 @@ use App\Models\Scopes\CompanyScope;
 use App\Services\Search\JobFilters;
 use App\Services\Search\SearchDriver;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -16,11 +17,28 @@ class JobSearchService
 {
     public function __construct(private SearchDriver $driver) {}
 
+    private const CARD_RELATIONS = ['company:id,name,slug,logo,is_verified', 'city:id,name,slug', 'jobType:id,name,slug'];
+
+    /**
+     * Live jobs in the same category, newest first.
+     *
+     * @return Collection<int, Job>
+     */
+    public function related(Job $job, int $limit = 4): Collection
+    {
+        return $this->query(new JobFilters)
+            ->where('jobs.job_category_id', $job->job_category_id)
+            ->whereKeyNot($job->id)
+            ->with(self::CARD_RELATIONS)
+            ->limit($limit)
+            ->get();
+    }
+
     /** @return LengthAwarePaginator<int, Job> */
     public function search(JobFilters $filters, ?int $perPage = null, int $page = 1): LengthAwarePaginator
     {
         return $this->query($filters)
-            ->with(['company:id,name,slug,logo,is_verified', 'city:id,name,slug', 'jobType:id,name,slug'])
+            ->with(self::CARD_RELATIONS)
             ->paginate($perPage ?? config('rokz.search.per_page'), ['jobs.*'], 'page', $page)
             ->withQueryString();
     }

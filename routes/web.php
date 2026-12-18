@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\JobShowController;
 use App\Http\Controllers\Public\RobotsController;
 use App\Http\Controllers\StyleGuideController;
 use App\Http\Middleware\EnsureUserType;
@@ -35,9 +36,7 @@ Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/style-guide', StyleGuideController::class)->name('style-guide');
 
 Route::get('/jobs', PublicJobsIndex::class)->middleware('throttle:search')->name('jobs.index');
-
-// Built in the next Phase 3 step.
-Route::get('/jobs/{slug}', fn () => redirect()->route('home'))->name('jobs.show');
+Route::get('/jobs/{slug}', JobShowController::class)->where('slug', '[a-z0-9-]+')->name('jobs.show');
 
 // Phase 4 builds the CV builder; until then it opens the candidate dashboard.
 Route::redirect('/cv-builder', '/candidate/dashboard')->name('cv.builder');

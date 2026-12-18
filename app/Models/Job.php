@@ -103,21 +103,25 @@ class Job extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return BelongsTo<JobCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(JobCategory::class, 'job_category_id');
     }
 
+    /** @return BelongsTo<JobType, $this> */
     public function jobType(): BelongsTo
     {
         return $this->belongsTo(JobType::class);
     }
 
+    /** @return BelongsTo<ExperienceLevel, $this> */
     public function experienceLevel(): BelongsTo
     {
         return $this->belongsTo(ExperienceLevel::class);
     }
 
+    /** @return BelongsTo<EducationLevel, $this> */
     public function educationLevel(): BelongsTo
     {
         return $this->belongsTo(EducationLevel::class);
@@ -129,6 +133,7 @@ class Job extends Model
         return $this->belongsTo(City::class);
     }
 
+    /** @return BelongsTo<Country, $this> */
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
@@ -161,6 +166,14 @@ class Job extends Model
         $query->where('jobs.status', JobStatus::APPROVED)
             ->where(fn (Builder $q) => $q->whereNull('jobs.expires_at')->orWhere('jobs.expires_at', '>', now()))
             ->whereHas('company', fn (Builder $q) => $q->where('status', CompanyStatus::APPROVED));
+    }
+
+    /** The same rule as the live scope, for one loaded job (expects company loaded). */
+    public function isLive(): bool
+    {
+        return $this->status === JobStatus::APPROVED
+            && ($this->expires_at === null || $this->expires_at->isFuture())
+            && $this->company?->status === CompanyStatus::APPROVED;
     }
 
     /** "PKR 80,000 – 120,000 per month", or null when the employer hides it or gave none. */
