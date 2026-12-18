@@ -6,6 +6,7 @@ use App\Enums\JobStatus;
 use App\Enums\RejectionReason;
 use App\Models\Job;
 use App\Models\User;
+use App\Notifications\JobReviewed;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
@@ -52,6 +53,8 @@ class RejectJob
         activity('jobs')->performedOn($job)->causedBy($moderator)
             ->withProperties(array_filter(['reason' => $code, 'note' => $note]))
             ->log($event);
+
+        $job->creator?->notify((new JobReviewed($job))->afterCommit());
 
         return $job;
     }

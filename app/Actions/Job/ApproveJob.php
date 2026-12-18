@@ -5,6 +5,7 @@ namespace App\Actions\Job;
 use App\Enums\JobStatus;
 use App\Models\Job;
 use App\Models\User;
+use App\Notifications\JobReviewed;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
@@ -36,6 +37,8 @@ class ApproveJob
         activity('jobs')->performedOn($job)->causedBy($moderator)
             ->withProperties(['auto' => $moderator === null])
             ->log('approved');
+
+        $job->creator?->notify((new JobReviewed($job))->afterCommit());
 
         return $job;
     }
