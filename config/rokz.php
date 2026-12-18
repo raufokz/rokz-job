@@ -13,6 +13,17 @@ return [
         'auto_approve_tier' => 2,
     ],
 
+    'search' => [
+        // Driver behind JobSearchService. MVP: MySQL FULLTEXT only (CLAUDE.md rule 7).
+        'driver' => env('ROKZ_SEARCH_DRIVER', 'mysql'),
+        'per_page' => 20,
+        // CLAUDE.md rate limit: search 60/min per IP.
+        'per_minute' => 60,
+        // The minimum-salary filter compares pay converted to a month.
+        'hours_per_month' => 176,
+        'days_per_month' => 22,
+    ],
+
     'companies' => [
         // Email domains that never prove ownership of a company website.
         'free_email_domains' => [

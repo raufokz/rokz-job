@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Job;
+use App\Models\Scopes\CompanyScope;
+use App\Services\Search\JobFilters;
+use App\Services\Search\SearchDriver;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The only way public pages find jobs (CLAUDE.md rule 7). Live jobs only, every company.
+ */
+class JobSearchService
+{
+    public function __construct(private SearchDriver $driver) {}
+
+    /** @return LengthAwarePaginator<int, Job> */
+    public function search(JobFilters $filters, ?int $perPage = null, int $page = 1): LengthAwarePaginator
+    {
+        return $this->query($filters)
+            ->with(['company:id,name,slug,logo,is_verified', 'city:id,name,slug', 'jobType:id,name,slug'])
+            ->paginate($perPage ?? config('rokz.search.per_page'), ['jobs.*'], 'page', $page)
+            ->withQueryString();
+    }
+
+    /** @return Builder<Job> */
+    public function query(JobFilters $filters): Builder
+    {
+        // Public: an employer browsing /jobs sees every company's jobs, not only their own.
+        $query = Job::query()->withoutGlobalScope(CompanyScope::class)->live();
+
+        if ($filters->q !== null) {
+            $this->driver->matchKeyword($query, $filters->q);
+        }
+
+        $this->whereSlug($query, 'city', $filters->city);
+        $this->whereSlug($query, 'category', $filters->category);
+        $this->whereSlug($query, 'jobType', $filters->type);
+        $this->whereSlug($query, 'experienceLevel', $filters->level);
+        $this->whereSlug($query, 'educationLevel', $filters->education);
+
+        if ($filters->mode !== null) {
+            $query->where('jobs.remote_type', $filters->mode);
+        }
+
+        if ($filters->posted !== null) {
+            $query->where('jobs.published_at', '>=', now()->subDays(JobFilters::POSTED[$filters->posted]));
+        }
+
+        if ($filters->verified) {
+            $query->whereHas('company', fn (Builder $q) => $q->where('is_verified', true));
+        }
+
+        if ($filters->withSalary || $filters->salaryMin !== null) {
+            $query->where('jobs.hide_salary', false)
+                ->where(fn (Builder $q) => $q->whereNotNull('jobs.salary_min')->orWhereNotNull('jobs.salary_max'));
+        }
+
+        if ($filters->salaryMin !== null) {
+            $this->whereMonthlyPayAtLeast($query, $filters->salaryMin);
+        }
+
+        return $query->orderByDesc('jobs.published_at')->orderByDesc('jobs.id');
+    }
+
+    /** @param  Builder<Job>  $query */
+    private function whereSlug(Builder $query, string $relation, ?string $slug): void
+    {
+        if ($slug !== null) {
+            $query->whereHas($relation, fn (Builder $q) => $q->where('slug', $slug));
+        }
+    }
+
+    /**
+     * Top of the range, converted to a month. PKR only: other currencies are not compared.
+     *
+     * @param  Builder<Job>  $query
+     */
+    private function whereMonthlyPayAtLeast(Builder $query, int $amount): void
+    {
+        $hours = (int) config('rokz.search.hours_per_month');
+        $days = (int) config('rokz.search.days_per_month');
+
+        $query->where('jobs.salary_currency', 'PKR')->whereRaw(
+            "COALESCE(jobs.salary_max, jobs.salary_min) * CASE jobs.salary_period
+                WHEN 'hour' THEN {$hours} WHEN 'day' THEN {$days} WHEN 'year' THEN 1 / 12 ELSE 1 END >= ?",
+            [$amount],
+        );
+    }
+}
