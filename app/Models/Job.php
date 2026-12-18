@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property RemoteType $remote_type
  * @property SalaryPeriod $salary_period
  * @property ApplyMethod $apply_method
+ * @property list<string>|null $moderation_flags
  */
 #[ScopedBy([CompanyScope::class])]
 class Job extends Model
@@ -78,6 +79,8 @@ class Job extends Model
             'expires_at' => 'datetime',
             'closed_at' => 'datetime',
             'approved_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'moderation_flags' => 'array',
         ];
     }
 

@@ -5,6 +5,8 @@ namespace App\Actions\Job;
 use App\Enums\JobStatus;
 use App\Models\Job;
 use App\Models\User;
+use App\Services\DuplicateDetectionService;
+use App\Services\ScamHeuristicService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -12,12 +14,16 @@ use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 /**
- * Submits a finished draft. Trusted companies (tier 2+) go live at once;
- * everyone else waits in the moderator queue.
+ * Submits a finished draft. Trusted companies (tier 2+) go live at once unless
+ * the scam or duplicate checks flag the job; everyone else waits for a moderator.
  */
 class PublishJob
 {
-    public function __construct(private ApproveJob $approve) {}
+    public function __construct(
+        private ApproveJob $approve,
+        private ScamHeuristicService $scam,
+        private DuplicateDetectionService $duplicates,
+    ) {}
 
     public function handle(Job $job, User $actor): Job
     {
@@ -44,12 +50,24 @@ class PublishJob
         RateLimiter::hit($key, 86400);
 
         return DB::transaction(function () use ($job, $actor) {
-            $job->forceFill(['status' => JobStatus::PENDING])->save();
-            activity('jobs')->performedOn($job)->causedBy($actor)->log('submitted');
+            $flags = $this->scam->flags($job);
 
-            $tier = $job->company->trust_tier;
+            foreach ($this->duplicates->find($job) as $duplicate) {
+                $flags[] = __('Looks like job #:id ":title"', ['id' => $duplicate->id, 'title' => $duplicate->title]);
+            }
 
-            if ($tier->value >= config('rokz.jobs.auto_approve_tier')) {
+            $job->forceFill([
+                'status' => JobStatus::PENDING,
+                'submitted_at' => now(),
+                'moderation_flags' => $flags ?: null,
+            ])->save();
+
+            activity('jobs')->performedOn($job)->causedBy($actor)
+                ->withProperties(['flags' => $flags])
+                ->log('submitted');
+
+            // Trusted companies skip the queue, unless a check flagged something.
+            if ($flags === [] && $job->company->trust_tier->value >= config('rokz.jobs.auto_approve_tier')) {
                 $this->approve->handle($job);
             }
 
