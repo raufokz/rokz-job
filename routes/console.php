@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Job\ExpireJobs;
+use App\Actions\Seo\GenerateSitemap;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -9,5 +10,12 @@ Artisan::command('rokz:expire-jobs', function (ExpireJobs $expire) {
     $this->info(trans_choice('{0} No jobs expired.|{1} :count job expired.|[2,*] :count jobs expired.', $count, ['count' => $count]));
 })->purpose('Expire live and paused jobs past their expiry date');
 
+Artisan::command('rokz:sitemap', function (GenerateSitemap $sitemap) {
+    $count = $sitemap->handle();
+    $this->info(__('Sitemap written with :count URLs.', ['count' => $count]));
+})->purpose('Rebuild public/sitemap.xml from the pages that are indexable today');
+
 // Production needs one cron entry: * * * * * php artisan schedule:run
 Schedule::command('rokz:expire-jobs')->dailyAt('00:10')->timezone('UTC')->withoutOverlapping()->onOneServer();
+// After expiry, so jobs that just ended are already out.
+Schedule::command('rokz:sitemap')->dailyAt('00:30')->timezone('UTC')->withoutOverlapping()->onOneServer();

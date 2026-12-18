@@ -14,7 +14,7 @@ class RobotsController extends Controller
         if (app()->isProduction()) {
             // Private areas also send noindex; this keeps crawlers from spending time there.
             array_push($lines, 'Disallow: /candidate', 'Disallow: /employer', 'Disallow: /admin', 'Disallow: /livewire');
-            if (is_file(public_path('sitemap.xml'))) {
+            if (is_file((string) config('rokz.seo.sitemap_path'))) {
                 $lines[] = 'Sitemap: '.url('sitemap.xml');
             }
         } else {

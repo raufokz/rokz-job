@@ -26,3 +26,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /tmp
+/public/sitemap.xml
+/public/sitemap.xml.tmp
