@@ -9,6 +9,7 @@ use App\Models\ExperienceLevel;
 use App\Models\JobCategory;
 use App\Models\JobType;
 use App\Services\JobSearchService;
+use App\Services\LandingPageService;
 use App\Services\Search\JobFilters;
 use App\Support\SearchRateLimit;
 use App\Support\Seo;
@@ -240,7 +241,19 @@ class JobsIndex extends Component
             canonical: route('jobs.index', array_filter(['page' => $page > 1 ? $page : null])),
         );
 
-        return $f->isEmpty() ? $seo : $seo->noindex();
+        if ($f->isEmpty()) {
+            return $seo;
+        }
+
+        // A city or category+city search has its own indexable landing page: point there instead.
+        $landing = app(LandingPageService::class)->urlFor($f);
+        if ($landing !== null) {
+            $seo->canonical = $landing;
+
+            return $seo;
+        }
+
+        return $seo->noindex();
     }
 
     /** @return array<string, string> */

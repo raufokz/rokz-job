@@ -52,7 +52,7 @@
             <h2 id="browse-heading" class="text-2xl font-bold text-ink">{{ __('Browse jobs') }}</h2>
 
             <div class="space-y-3">
-                <h3 class="text-lg font-semibold text-ink">{{ __('By category') }}</h3>
+                <h3 class="text-lg font-semibold text-ink">{{ __('By category') }} <a href="{{ route('categories.index') }}" class="ml-2 text-base font-semibold text-primary-dark underline-offset-4 hover:underline">{{ __('All categories') }}</a></h3>
                 <ul class="flex flex-wrap gap-2" role="list">
                     @foreach($categories as $category)
                         <li><a href="{{ route('jobs.index', ['category' => $category->slug]) }}" class="inline-flex items-center min-h-11 px-4 rounded-pills bg-canvas border border-line text-base text-ink hover:border-primary hover:text-primary-dark">{{ $category->name }}</a></li>
@@ -64,7 +64,7 @@
                 <h3 class="text-lg font-semibold text-ink">{{ __('By city') }}</h3>
                 <ul class="flex flex-wrap gap-2" role="list">
                     @foreach($cities as $city)
-                        <li><a href="{{ route('jobs.index', ['city' => $city->slug]) }}" class="inline-flex items-center min-h-11 px-4 rounded-pills bg-canvas border border-line text-base text-ink hover:border-primary hover:text-primary-dark">{{ $city->name }}</a></li>
+                        <li><a href="{{ route('landing.city', $city->slug) }}" class="inline-flex items-center min-h-11 px-4 rounded-pills bg-canvas border border-line text-base text-ink hover:border-primary hover:text-primary-dark">{{ $city->name }}</a></li>
                     @endforeach
                 </ul>
             </div>

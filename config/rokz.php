@@ -24,6 +24,11 @@ return [
         'days_per_month' => 22,
     ],
 
+    'seo' => [
+        // Spec §13: a programmatic landing page is indexed (and in the sitemap) only with this many live jobs.
+        'landing_min_jobs' => 3,
+    ],
+
     'companies' => [
         // Email domains that never prove ownership of a company website.
         'free_email_domains' => [
