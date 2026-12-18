@@ -10,7 +10,7 @@ class SavedJob extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'job_id'];
+    protected $fillable = ['job_id'];
 
     public function user(): BelongsTo
     {

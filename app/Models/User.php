@@ -116,8 +116,39 @@ class User extends Authenticatable implements MustVerifyEmail
             ->withTimestamps();
     }
 
+    /** @var array<int, string|null> company id => role on company_user, cached per request */
+    protected array $companyRoles = [];
+
     public function primaryCompany(): ?Company
     {
         return $this->companies()->first();
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->isAdmin() && $this->hasRole('super_admin');
+    }
+
+    /** This user's role at a company (owner, recruiter, interviewer), or null if not staff there. */
+    public function roleAtCompany(int $companyId): ?string
+    {
+        if (! array_key_exists($companyId, $this->companyRoles)) {
+            $this->companyRoles[$companyId] = $this->companies()
+                ->where('companies.id', $companyId)
+                ->value('company_user.role');
+        }
+
+        return $this->companyRoles[$companyId];
+    }
+
+    public function isStaffOf(int $companyId): bool
+    {
+        return $this->isEmployer() && $this->roleAtCompany($companyId) !== null;
+    }
+
+    /** Owners and recruiters manage jobs and applicants; interviewers only read. */
+    public function canManageHiringAt(int $companyId): bool
+    {
+        return $this->isEmployer() && in_array($this->roleAtCompany($companyId), ['owner', 'recruiter'], true);
     }
 }

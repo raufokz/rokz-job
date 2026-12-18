@@ -12,7 +12,6 @@ class ApplicationNote extends Model
 
     protected $fillable = [
         'application_id',
-        'user_id',
         'note',
     ];
 
