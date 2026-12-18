@@ -62,7 +62,7 @@
                 <x-ui.badge :variant="$company->is_verified ? 'success' : 'warn'">
                     {{ $company->is_verified ? __('Verified') : __('Not verified yet') }}
                 </x-ui.badge>
-                <p class="text-base text-slate mt-4">{{ __('Verified companies get their jobs approved faster and earn more trust from candidates.') }}</p>
+                <p class="text-base text-slate mt-4">{{ __('Verification shows candidates that your company is real.') }}</p>
                 <x-ui.button :href="route('employer.company')" variant="outline" class="w-full mt-4">{{ __('Company details') }}</x-ui.button>
             </x-ui.card>
         </div>

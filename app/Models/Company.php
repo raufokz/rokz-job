@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property CompanyStatus $status
@@ -81,5 +82,11 @@ class Company extends Model
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
+    }
+
+    /** Public logo URL, or null to show the company initial. */
+    public function logoUrl(): ?string
+    {
+        return $this->logo ? Storage::disk(config('rokz.companies.logo.disk'))->url($this->logo) : null;
     }
 }

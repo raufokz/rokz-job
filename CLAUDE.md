@@ -49,6 +49,7 @@ app/Notifications/  app/Jobs/  app/Observers/
 ```
 
 ## Security rules — treat a violation as a build failure
+- Company logos are the one exception to private storage: they live on the public logo disk (`config/rokz.php`, a public R2 bucket in production), re-encoded to WebP on upload. Everything else stays private.
 - CV/resume files: **private R2 bucket only**. Never `public/`, never `storage/app/public`. Download exclusively via a `signed` + `auth` route that returns `temporaryUrl(now()->addMinutes(5))`.
 - A CV is downloadable only by: the owning candidate, staff of a company the candidate actually applied to, or a super admin. Log every download (actor, IP, timestamp).
 - File uploads: `mimes:pdf,doc,docx`, `max:5120`, real MIME sniff (not extension trust), reject on mismatch.
