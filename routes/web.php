@@ -13,6 +13,7 @@ use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
 use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
+use App\Livewire\Employer\JobsIndex;
 use App\Livewire\Employer\JobWizard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -112,12 +113,12 @@ Route::middleware(['auth', EnsureUserType::class.':employer', NoIndex::class])
     ->group(function () {
         Route::get('/dashboard', EmployerDashboard::class)->name('dashboard');
         Route::get('/company', CompanyProfile::class)->name('company');
+        Route::get('/jobs', JobsIndex::class)->name('jobs');
         Route::get('/jobs/create', JobWizard::class)->name('jobs.create');
         Route::get('/jobs/{job}/edit', JobWizard::class)->name('jobs.edit');
 
         // Built in Phases 2 and 5.
         foreach ([
-            'jobs' => ['jobs', 'Jobs'],
             'applicants' => ['applicants', 'Applicants'],
         ] as $path => [$name, $title]) {
             Route::view("/{$path}", 'portal.not-built', [

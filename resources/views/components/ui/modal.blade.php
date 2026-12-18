@@ -17,7 +17,20 @@ $titleId = $name.'-title';
 @endphp
 
 <div
-    x-data="{ open: @js($show) }"
+    x-data="{ open: @js($show), opener: null }"
+    {{-- Focus goes into the dialog when it opens (also when a Livewire response opened it)
+         and back to whatever opened it when it closes. --}}
+    x-init="$watch('open', value => {
+        if (value) {
+            opener = document.activeElement;
+            // Livewire may put focus back on the opener after its request; check again shortly after.
+            const into = () => { if (open && ! $refs.panel.contains(document.activeElement)) $focus.within($refs.panel).first() };
+            $nextTick(() => requestAnimationFrame(into));
+            setTimeout(into, 150);
+        } else if (opener && document.contains(opener)) {
+            $nextTick(() => opener.focus());
+        }
+    })"
     x-on:open-modal.window="if ($event.detail === '{{ $name }}') open = true"
     x-on:close-modal.window="if ($event.detail === '{{ $name }}') open = false"
     x-on:keydown.escape.window="open = false"
@@ -35,6 +48,7 @@ $titleId = $name.'-title';
 
     <div
         x-show="open"
+        x-ref="panel"
         x-trap.noscroll="open"
         x-transition.opacity.duration.200ms
         role="dialog"

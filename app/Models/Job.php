@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * @property JobStatus $status
@@ -21,6 +22,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property SalaryPeriod $salary_period
  * @property ApplyMethod $apply_method
  * @property list<string>|null $moderation_flags
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $submitted_at
+ * @property Carbon|null $published_at
  */
 #[ScopedBy([CompanyScope::class])]
 class Job extends Model
