@@ -7,6 +7,12 @@ use App\Models\User;
 
 class CompanyPolicy
 {
+    /** The admin company list. */
+    public function viewAny(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function view(User $user, Company $company): bool
     {
         return $user->isAdmin() || $user->isStaffOf($company->id);
@@ -22,5 +28,22 @@ class CompanyPolicy
     public function moderate(User $user, Company $company): bool
     {
         return $user->isAdmin();
+    }
+
+    /** Companies are only created by employer registration. */
+    public function create(User $user): bool
+    {
+        return false;
+    }
+
+    /** Never hard-delete from the admin panel; suspend instead. */
+    public function delete(User $user, Company $company): bool
+    {
+        return false;
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return false;
     }
 }
