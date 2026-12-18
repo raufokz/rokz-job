@@ -3,6 +3,7 @@
 namespace App\Livewire\Employer;
 
 use App\Enums\JobStatus;
+use App\Models\Job;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -16,7 +17,10 @@ class Dashboard extends Component
             'applications',
         ]);
 
-        return view('livewire.employer.dashboard', ['company' => $company])
+        return view('livewire.employer.dashboard', [
+            'company' => $company,
+            'canPost' => auth()->user()->can('create', Job::class),
+        ])
             ->layout('layouts.app', ['title' => __('Dashboard')]);
     }
 }

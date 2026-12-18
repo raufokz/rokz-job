@@ -11,6 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property CompanyStatus $status
+ * @property CompanyTrustTier $trust_tier
+ */
 class Company extends Model
 {
     use HasFactory, SoftDeletes;

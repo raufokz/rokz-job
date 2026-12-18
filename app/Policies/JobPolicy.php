@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\CompanyStatus;
 use App\Models\Job;
 use App\Models\User;
 
@@ -21,11 +22,14 @@ class JobPolicy
         return $user->isAdmin() || $user->isStaffOf($job->company_id);
     }
 
+    /** Only an approved company can post; a new company waits for a moderator. */
     public function create(User $user): bool
     {
         $company = $user->primaryCompany();
 
-        return $company !== null && $user->canManageHiringAt($company->id);
+        return $company !== null
+            && $company->status === CompanyStatus::APPROVED
+            && $user->canManageHiringAt($company->id);
     }
 
     public function update(User $user, Job $job): bool

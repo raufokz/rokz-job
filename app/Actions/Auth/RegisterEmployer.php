@@ -48,7 +48,8 @@ class RegisterEmployer
             $company->forceFill([
                 'owner_id' => $user->id,
                 'trust_tier' => CompanyTrustTier::TIER_0,
-                'status' => CompanyStatus::APPROVED,
+                // A moderator approves every new company before it can hire.
+                'status' => CompanyStatus::PENDING,
             ])->save();
 
             $user->companies()->attach($company->id, [
