@@ -2,13 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\JobCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
  * Testing and local only.
  *
- * @extends Factory<\App\Models\JobCategory>
+ * @extends Factory<JobCategory>
  */
 class JobCategoryFactory extends Factory
 {

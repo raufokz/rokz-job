@@ -20,6 +20,12 @@ class DatabaseSeeder extends Seeder
             TaxonomySeeder::class,
         ]);
 
+        // Sign-in accounts for local development only. Their password is "password",
+        // so they must never reach production: use php artisan rokz:create-admin there.
+        if (! app()->environment('local')) {
+            return;
+        }
+
         // Create Super Admin User
         $admin = User::firstOrCreate(
             ['email' => 'admin@rokz.local'],

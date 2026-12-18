@@ -2,12 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Country;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * Testing and local only.
  *
- * @extends Factory<\App\Models\Country>
+ * @extends Factory<Country>
  */
 class CountryFactory extends Factory
 {

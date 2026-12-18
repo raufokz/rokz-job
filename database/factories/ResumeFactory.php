@@ -3,13 +3,14 @@
 namespace Database\Factories;
 
 use App\Enums\ResumeType;
+use App\Models\Resume;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * Testing and local only.
  *
- * @extends Factory<\App\Models\Resume>
+ * @extends Factory<Resume>
  */
 class ResumeFactory extends Factory
 {

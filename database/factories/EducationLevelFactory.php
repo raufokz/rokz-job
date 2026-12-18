@@ -2,13 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\EducationLevel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
  * Testing and local only.
  *
- * @extends Factory<\App\Models\EducationLevel>
+ * @extends Factory<EducationLevel>
  */
 class EducationLevelFactory extends Factory
 {

@@ -2,13 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\ExperienceLevel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
  * Testing and local only.
  *
- * @extends Factory<\App\Models\ExperienceLevel>
+ * @extends Factory<ExperienceLevel>
  */
 class ExperienceLevelFactory extends Factory
 {

@@ -14,7 +14,6 @@ class AuthRedirectService
             UserType::CANDIDATE => route('candidate.dashboard'),
             UserType::EMPLOYER => route('employer.dashboard'),
             UserType::ADMIN => url('/admin'),
-            default => route('home'),
         };
     }
 }

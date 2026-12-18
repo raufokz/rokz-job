@@ -14,7 +14,7 @@
         x-init="$el.focus()"
         {{ $attributes->merge(['class' => 'p-4 border border-danger/30 bg-danger/10 rounded-cards text-base text-ink']) }}
     >
-        <p class="font-semibold">{{ trans_choice('{1} There is 1 problem with this form|[2,*] There are :count problems with this form', $errors->count(), ['count' => $errors->count()]) }}</p>
+        <p class="font-semibold">{{ trans_choice('{1} There is 1 problem with this form|[2,*] There are :count problems with this form', count($errors->messages()), ['count' => count($errors->messages())]) }}</p>
         <ul class="mt-2 list-disc pl-6 space-y-1">
             @foreach($errors->messages() as $field => $messages)
                 <li>

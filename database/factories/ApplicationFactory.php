@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\ApplicationStatus;
+use App\Models\Application;
 use App\Models\Job;
 use App\Models\Resume;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * Testing and local only. Pass job_id and resume_id; user_id and company_id follow from them.
  *
- * @extends Factory<\App\Models\Application>
+ * @extends Factory<Application>
  */
 class ApplicationFactory extends Factory
 {

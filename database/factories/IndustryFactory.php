@@ -2,13 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\Industry;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
  * Testing and local only.
  *
- * @extends Factory<\App\Models\Industry>
+ * @extends Factory<Industry>
  */
 class IndustryFactory extends Factory
 {

@@ -183,7 +183,7 @@ class TaxonomySeeder extends Seeder
             'Salesforce', 'B2B Sales', 'Lead Generation', 'Account Management', 'Cold Calling', 'Business Development', 'CRM Management', 'Strategic Planning', 'Agile Methodology', 'Scrum',
             'Jira', 'Product Roadmap', 'Project Management', 'Financial Analysis', 'Accounting', 'QuickBooks', 'Taxation', 'Financial Modeling', 'Auditing', 'Risk Management',
             'HR Management', 'Talent Acquisition', 'Technical Recruiting', 'Employee Engagement', 'Payroll Processing', 'Performance Management', 'Labor Law', 'Data Analysis', 'Power BI', 'Tableau',
-            'Excel', 'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'NLP', 'Computer Vision', 'Data Engineering', 'ETL Pipelines', 'Cybersecurity'
+            'Excel', 'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'NLP', 'Computer Vision', 'Data Engineering', 'ETL Pipelines', 'Cybersecurity',
         ];
 
         foreach ($skills as $skill) {

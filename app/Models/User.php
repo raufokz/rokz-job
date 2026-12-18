@@ -18,6 +18,10 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property UserType $user_type
+ * @property UserStatus $status
+ */
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
@@ -119,6 +123,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(SavedJob::class);
     }
 
+    /** @return BelongsToMany<Company, $this> */
     public function companies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class, 'company_user')

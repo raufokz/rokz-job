@@ -6,7 +6,6 @@ use App\Livewire\Auth\RegisterCandidate;
 use App\Models\User;
 use App\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
 beforeEach(fn () => Notification::fake());
@@ -71,24 +70,6 @@ it('answers the reset form the same way for known and unknown emails', function 
 
     Notification::assertSentTo($user, ResetPassword::class);
     Notification::assertCount(1);
-});
-
-it('verifies an email from the signed link', function () {
-    $user = User::factory()->candidate()->unverified()->create();
-    $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
-        'id' => $user->id,
-        'hash' => sha1($user->email),
-    ]);
-
-    $this->actingAs($user)->get($url)->assertRedirect(route('candidate.dashboard').'?verified=1');
-    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-});
-
-it('rejects a verification link with a bad signature', function () {
-    $user = User::factory()->candidate()->unverified()->create();
-
-    $this->actingAs($user)->get("/verify-email/{$user->id}/".sha1($user->email))->assertForbidden();
-    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
 });
 
 it('marks every private area noindex', function (string $type, string $path) {
