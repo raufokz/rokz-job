@@ -26,12 +26,12 @@
         <legend class="text-sm font-semibold text-ink">{{ __('Work mode') }}</legend>
         <div class="space-y-1">
             <label class="flex items-center gap-3 min-h-11 text-base text-ink">
-                <input type="radio" value="" wire:model.live="mode" name="{{ $p }}mode" class="w-5 h-5 border-line text-primary">
+                <input type="radio" value="" wire:model.live="mode" name="{{ $p }}mode" class="w-5 h-5 border-slate text-primary">
                 {{ __('Any') }}
             </label>
             @foreach(\App\Livewire\Public\JobsIndex::modeOptions() as $value => $label)
                 <label class="flex items-center gap-3 min-h-11 text-base text-ink">
-                    <input type="radio" value="{{ $value }}" wire:model.live="mode" name="{{ $p }}mode" class="w-5 h-5 border-line text-primary">
+                    <input type="radio" value="{{ $value }}" wire:model.live="mode" name="{{ $p }}mode" class="w-5 h-5 border-slate text-primary">
                     {{ $label }}
                 </label>
             @endforeach
@@ -69,11 +69,11 @@
     <fieldset class="space-y-1">
         <legend class="sr-only">{{ __('More filters') }}</legend>
         <label class="flex items-center gap-3 min-h-11 text-base text-ink">
-            <input type="checkbox" wire:model.live="verified" class="w-5 h-5 rounded border-line text-primary">
+            <input type="checkbox" wire:model.live="verified" class="w-5 h-5 rounded border-slate text-primary">
             {{ __('Verified companies only') }}
         </label>
         <label class="flex items-center gap-3 min-h-11 text-base text-ink">
-            <input type="checkbox" wire:model.live="withSalary" class="w-5 h-5 rounded border-line text-primary">
+            <input type="checkbox" wire:model.live="withSalary" class="w-5 h-5 rounded border-slate text-primary">
             {{ __('Salary shown only') }}
         </label>
     </fieldset>

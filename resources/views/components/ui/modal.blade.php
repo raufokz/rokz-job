@@ -31,8 +31,8 @@ $titleId = $name.'-title';
             $nextTick(() => opener.focus());
         }
     })"
-    x-on:open-modal.window="if ($event.detail === '{{ $name }}') open = true"
-    x-on:close-modal.window="if ($event.detail === '{{ $name }}') open = false"
+    x-on:open-modal.window="if (($event.detail?.name ?? $event.detail) === '{{ $name }}') open = true"
+    x-on:close-modal.window="if (($event.detail?.name ?? $event.detail) === '{{ $name }}') open = false"
     x-on:keydown.escape.window="open = false"
     x-show="open"
     x-cloak

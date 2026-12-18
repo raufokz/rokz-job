@@ -170,7 +170,7 @@
                             </div>
 
                             <label class="flex items-center gap-3 min-h-11 text-base text-ink">
-                                <input type="checkbox" wire:model.live="hide_salary" class="w-5 h-5 rounded border-line text-primary">
+                                <input type="checkbox" wire:model.live="hide_salary" class="w-5 h-5 rounded border-slate text-primary">
                                 {{ __('Hide the salary from candidates') }}
                             </label>
 
@@ -185,7 +185,7 @@
                             <legend class="text-base font-semibold text-ink">{{ __('How should candidates apply?') }}</legend>
                             @foreach($applyMethods as $method)
                                 <label class="flex items-center gap-3 min-h-11 text-base text-ink">
-                                    <input type="radio" name="apply_method" value="{{ $method->value }}" wire:model.live="apply_method" class="w-5 h-5 border-line text-primary">
+                                    <input type="radio" name="apply_method" value="{{ $method->value }}" wire:model.live="apply_method" class="w-5 h-5 border-slate text-primary">
                                     {{ $method->label() }}
                                 </label>
                             @endforeach

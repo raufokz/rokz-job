@@ -17,7 +17,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="remember" class="flex items-center gap-3 min-h-11 cursor-pointer">
-                <input type="checkbox" id="remember" wire:model="remember" class="w-5 h-5 rounded-controls border-line text-primary focus:ring-primary" />
+                <input type="checkbox" id="remember" wire:model="remember" class="w-5 h-5 rounded-controls border-slate text-primary focus:ring-primary" />
                 <span class="text-base text-slate">{{ __('Keep me signed in') }}</span>
             </label>
             <a href="{{ route('password.request') }}" class="inline-flex items-center min-h-11 text-base font-semibold text-primary-dark underline">{{ __('Forgot password?') }}</a>
