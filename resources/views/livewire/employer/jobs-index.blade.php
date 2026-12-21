@@ -11,6 +11,20 @@
 
     <x-ui.request-error />
 
+    @if($slots)
+        @php
+            $freeLeft = max(0, $slots['free'] - $slots['open']);
+        @endphp
+        <p class="text-base text-slate">
+            {{ __(':open of :free free open jobs in use.', ['open' => min($slots['open'], $slots['free']), 'free' => $slots['free']]) }}
+            @if($slots['credits'] > 0)
+                {{ trans_choice('{1} You also have :count job credit.|[2,*] You also have :count job credits.', $slots['credits'], ['count' => $slots['credits']]) }}
+            @elseif($freeLeft === 0)
+                {{ __('Close a job to post another, or contact us for more.') }}
+            @endif
+        </p>
+    @endif
+
     @if($status)
         <x-ui.alert type="success" role="status">{{ $status }}</x-ui.alert>
     @endif
@@ -115,7 +129,7 @@
             @elseif($filter === 'all')
                 <x-ui.empty-state
                     :title="__('No jobs yet')"
-                    :description="$canPost ? __('Post your first job to start receiving applicants.') : __('You can post jobs once a moderator approves your company.')"
+                    :description="$canPost ? __('Post your first job to start receiving applicants.') : __('Your company cannot post jobs right now. Check your dashboard for why.')"
                     icon="briefcase"
                     :actionUrl="$canPost ? route('employer.jobs.create') : route('employer.dashboard')"
                     :actionLabel="$canPost ? __('Post a job') : __('Back to dashboard')"

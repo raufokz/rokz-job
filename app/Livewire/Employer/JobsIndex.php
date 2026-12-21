@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Employer;
 
+use App\Actions\Company\JobAllowance;
 use App\Actions\Job\ChangeJobLifecycle;
 use App\Actions\Job\DuplicateJob;
 use App\Enums\JobStatus;
@@ -129,11 +130,19 @@ class JobsIndex extends Component
             ->latest('updated_at')
             ->paginate(15);
 
+        $company = auth()->user()->primaryCompany();
+        $allowance = app(JobAllowance::class);
+
         $confirmJob = $this->confirming ? Job::query()->withCount('applications')->find($this->confirming['jobId']) : null;
 
         return view('livewire.employer.jobs-index', [
             'jobs' => $jobs,
-            'hasCompany' => auth()->user()->primaryCompany() !== null,
+            'hasCompany' => $company !== null,
+            'slots' => $company ? [
+                'open' => $allowance->openCount($company),
+                'free' => JobAllowance::free(),
+                'credits' => (int) $company->job_credits,
+            ] : null,
             'confirmJob' => $confirmJob,
             'canPost' => auth()->user()->can('create', Job::class),
             'canManage' => auth()->user()->canManageHiringAt((int) auth()->user()->primaryCompany()?->id),

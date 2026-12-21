@@ -128,11 +128,11 @@ it('strips scripts out of the description', function () {
     expect(Job::query()->sole()->description)->not->toContain('<script');
 });
 
-it('sends a normal company job to the review queue', function () {
+it('puts a new unverified company job live at once', function () {
     wizardToPreview(employerOf())->call('submit')->assertHasNoErrors()->assertRedirect(route('employer.jobs'));
 
     $job = Job::query()->sole();
-    expect($job->status)->toBe(JobStatus::PENDING)->and($job->published_at)->toBeNull();
+    expect($job->status)->toBe(JobStatus::APPROVED)->and($job->published_at)->not->toBeNull();
 });
 
 it('puts a trusted company job live at once with a 60 day expiry', function () {

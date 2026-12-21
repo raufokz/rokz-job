@@ -9,8 +9,12 @@ return [
         // Jobs a company may submit per day (CLAUDE.md rate limits).
         'posts_per_company_per_day' => 20,
 
-        // Companies at this trust tier or above skip the review queue.
-        'auto_approve_tier' => 2,
+        // Companies at this trust tier or above skip the review queue when no check flags
+        // the job. 0: every company goes live at once (product ruling, spec §3.16).
+        'auto_approve_tier' => 0,
+
+        // Live and pending jobs a company may have at once without spending job credits.
+        'free_open_jobs' => 3,
     ],
 
     'search' => [
@@ -52,6 +56,22 @@ return [
             'gmail.com', 'googlemail.com', 'yahoo.com', 'ymail.com', 'hotmail.com', 'outlook.com',
             'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com',
             'zoho.com', 'gmx.com', 'mail.com', 'yandex.com',
+        ],
+
+        // Throwaway inboxes: refused at employer signup (App\Rules\PermanentEmail). Subdomains count.
+        'disposable_email_domains' => [
+            '10minutemail.com', '10minutemail.net', '20minutemail.com', 'anonaddy.me', 'burnermail.io',
+            'byom.de', 'discard.email', 'dispostable.com', 'dropmail.me', 'emailondeck.com',
+            'fakeinbox.com', 'fakemail.net', 'getairmail.com', 'getnada.com', 'guerrillamail.biz',
+            'guerrillamail.com', 'guerrillamail.de', 'guerrillamail.info', 'guerrillamail.net', 'guerrillamail.org',
+            'guerrillamailblock.com', 'harakirimail.com', 'inboxbear.com', 'incognitomail.org', 'mailcatch.com',
+            'maildrop.cc', 'mailinator.com', 'mailinator.net', 'mailnesia.com', 'mailpoof.com',
+            'mailsac.com', 'mailtemp.net', 'mintemail.com', 'moakt.com', 'mohmal.com',
+            'mytemp.email', 'nada.email', 'sharklasers.com', 'spam4.me', 'spambox.us',
+            'spamgourmet.com', 'temp-mail.io', 'temp-mail.org', 'tempail.com', 'tempinbox.com',
+            'tempm.com', 'tempmail.dev', 'tempmail.net', 'tempmailo.com', 'tempr.email',
+            'throwawaymail.com', 'tmail.ws', 'tmpmail.net', 'tmpmail.org', 'trashmail.com',
+            'trashmail.de', 'trashmail.net', 'yopmail.com', 'yopmail.fr', 'yopmail.net',
         ],
 
         'logo' => [

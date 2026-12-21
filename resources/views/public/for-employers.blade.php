@@ -21,7 +21,7 @@
                 @foreach([
                     [__('Set up your company'), __('Sign up and add your company page: logo, website, size and what you do. An email on your company website\'s domain lets us verify you.')],
                     [__('Post a job'), __('A four-step form covers the role, requirements, pay and how to apply. A quality meter shows what candidates will want to know.')],
-                    [__('Go live'), __('Our moderators review each new job. Once approved it is live for :days days, with the structured data Google uses for job search.', ['days' => (int) config('rokz.jobs.lifetime_days')])],
+                    [__('Go live'), __('Your job is live as soon as you submit it, for :days days. Verified companies also appear in Google job search.', ['days' => (int) config('rokz.jobs.lifetime_days')])],
                 ] as $i => [$title, $body])
                     <li>
                         <x-ui.card class="h-full">
@@ -72,7 +72,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 id="cta-heading" class="text-xl font-bold text-ink">{{ __('Ready to hire?') }}</h2>
-                        <p class="text-base text-slate mt-1">{{ __('Your first job can be in review today.') }}</p>
+                        <p class="text-base text-slate mt-1">{{ __('Your first job can be live today.') }}</p>
                     </div>
                     <x-ui.button :href="route('register.employer')">{{ __('Post a job free') }}</x-ui.button>
                 </div>

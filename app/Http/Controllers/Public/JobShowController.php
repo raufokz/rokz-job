@@ -74,8 +74,9 @@ class JobShowController extends Controller
         ]);
 
         // Spec §13: an ended job stays at 200 without JobPosting; a paused one is kept out of the index.
+        // Spec §3.16: only verified companies are sent to Google for Jobs; the page itself stays indexable.
         return match ($state) {
-            'live' => $seo->withSchema(JobPostingSchema::for($job)),
+            'live' => $job->company?->is_verified ? $seo->withSchema(JobPostingSchema::for($job)) : $seo,
             'paused' => $seo->noindex(),
             default => $seo,
         };

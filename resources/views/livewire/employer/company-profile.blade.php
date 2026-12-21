@@ -26,16 +26,16 @@
                 @case(\App\Enums\CompanyTrustTier::TIER_0)
                     <p class="text-base text-ink font-semibold">{{ __('Not verified yet') }}</p>
                     <p class="text-base text-slate mt-1">
-                        {{ __('Add your company website. If your verified work email uses the same domain, your company is verified automatically. Otherwise a moderator verifies it by hand.') }}
+                        {{ __('You can post jobs now. Verified companies get a Verified badge, show higher in search and appear in Google job search. Add your company website: if your email uses the same domain, you are verified automatically. Otherwise a moderator can verify you by hand.') }}
                     </p>
                     @break
                 @case(\App\Enums\CompanyTrustTier::TIER_1)
                     <x-ui.badge variant="primary">{{ __('Domain verified') }}</x-ui.badge>
-                    <p class="text-base text-slate mt-2">{{ __('Your work email matches your website. A moderator still reviews each job before it goes live.') }}</p>
+                    <p class="text-base text-slate mt-2">{{ __('Your work email matches your website. Your jobs carry the Verified badge, rank higher in search and appear in Google job search.') }}</p>
                     @break
                 @default
                     <x-ui.badge variant="success">{{ __('Verified company') }}</x-ui.badge>
-                    <p class="text-base text-slate mt-2">{{ __('Your jobs go live without waiting for review.') }}</p>
+                    <p class="text-base text-slate mt-2">{{ __('Your jobs carry the Verified badge, rank higher in search and appear in Google job search.') }}</p>
             @endswitch
         </x-ui.card>
 

@@ -27,6 +27,18 @@ enum JobStatus: string
         };
     }
 
+    /** Takes one of the company's open-job slots (free or paid with a credit). */
+    public function holdsSlot(): bool
+    {
+        return in_array($this, [self::PENDING, self::CHANGES_REQUESTED, self::APPROVED, self::PAUSED], true);
+    }
+
+    /** @return list<self> */
+    public static function slotHolders(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $s) => $s->holdsSlot()));
+    }
+
     /** Badge variant for x-ui.badge. */
     public function badge(): string
     {

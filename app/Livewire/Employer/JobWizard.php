@@ -221,7 +221,7 @@ class JobWizard extends Component
 
         session()->flash('status', $job->status === JobStatus::APPROVED
             ? __('":title" is live.', ['title' => $job->title])
-            : __('":title" was sent for review. We will email you when a moderator decides.', ['title' => $job->title]));
+            : __('":title" needs a quick check by a moderator before it goes live. We will email you when they decide.', ['title' => $job->title]));
 
         return $this->redirectRoute('employer.jobs', navigate: false);
     }

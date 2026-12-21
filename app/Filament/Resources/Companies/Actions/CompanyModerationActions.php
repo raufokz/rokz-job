@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Companies\Actions;
 
+use App\Actions\Company\JobAllowance;
 use App\Actions\Company\VerifyCompany;
 use App\Enums\CompanyStatus;
 use App\Enums\CompanyTrustTier;
@@ -10,6 +11,7 @@ use App\Models\Company;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 
 /** The same four decisions on the list rows and the company page. */
@@ -18,7 +20,7 @@ class CompanyModerationActions
     /** @return list<Action> */
     public static function all(): array
     {
-        return [self::approve(), self::reject(), self::suspend(), self::trustTier()];
+        return [self::approve(), self::reject(), self::suspend(), self::trustTier(), self::jobCredits()];
     }
 
     public static function approve(): Action
@@ -88,15 +90,38 @@ class CompanyModerationActions
                     ->label(__('Trust tier'))
                     ->options([
                         CompanyTrustTier::TIER_0->value => __('0 · Not verified'),
-                        CompanyTrustTier::TIER_1->value => __('1 · Verified (jobs still reviewed)'),
-                        CompanyTrustTier::TIER_2->value => __('2 · Trusted (jobs skip review)'),
-                        CompanyTrustTier::TIER_3->value => __('3 · Partner (jobs skip review)'),
+                        CompanyTrustTier::TIER_1->value => __('1 · Verified (badge, search boost, Google for Jobs)'),
+                        CompanyTrustTier::TIER_2->value => __('2 · Trusted'),
+                        CompanyTrustTier::TIER_3->value => __('3 · Partner'),
                     ])
                     ->required(),
             ])
             ->action(function (Company $record, array $data, VerifyCompany $verify) {
                 $verify->setTrustTier($record, auth()->user(), CompanyTrustTier::from((int) $data['tier']));
                 Notification::make()->title(__('Trust tier updated'))->success()->send();
+            });
+    }
+
+    public static function jobCredits(): Action
+    {
+        return Action::make('jobCredits')
+            ->label(__('Job credits'))
+            ->icon('heroicon-o-ticket')
+            ->color('gray')
+            ->modalHeading(fn (Company $record) => __('Job credits for :company', ['company' => $record->name]))
+            ->modalDescription(fn (Company $record) => __(':company has :credits credits. Each credit lets it keep one more job open beyond the :free free ones.', [
+                'company' => $record->name, 'credits' => $record->job_credits, 'free' => JobAllowance::free(),
+            ]))
+            ->schema([
+                TextInput::make('credits')->label(__('Credits to add (negative to remove)'))
+                    ->integer()->required()->notIn([0])
+                    ->minValue(-JobAllowance::MAX_GRANT)->maxValue(JobAllowance::MAX_GRANT),
+                Textarea::make('note')->label(__('Note for the audit log'))->required()->minLength(3)->maxLength(500)
+                    ->helperText(__('For example: the payment or agreement this is for.')),
+            ])
+            ->action(function (Company $record, array $data, JobAllowance $allowance) {
+                $allowance->grant($record, auth()->user(), (int) $data['credits'], $data['note']);
+                Notification::make()->title(__('Job credits updated'))->success()->send();
             });
     }
 }

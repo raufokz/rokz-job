@@ -49,6 +49,7 @@ class Company extends Model
             'verified_at' => 'datetime',
             'trust_tier' => CompanyTrustTier::class,
             'status' => CompanyStatus::class,
+            'job_credits' => 'integer',
         ];
     }
 

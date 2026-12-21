@@ -48,8 +48,9 @@ class RegisterEmployer
             $company->forceFill([
                 'owner_id' => $user->id,
                 'trust_tier' => CompanyTrustTier::TIER_0,
-                // A moderator approves every new company before it can hire.
-                'status' => CompanyStatus::PENDING,
+                // Open by default: a company can post as soon as its email is verified.
+                // Moderators act after the fact (suspend), and flagged jobs still wait for review.
+                'status' => CompanyStatus::APPROVED,
             ])->save();
 
             $user->companies()->attach($company->id, [

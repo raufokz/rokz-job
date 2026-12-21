@@ -3,8 +3,8 @@
         <x-ui.empty-state
             :title="__('You cannot post jobs yet')"
             :description="auth()->user()->hasVerifiedEmail()
-                ? __('Jobs can be posted once a moderator approves your company.')
-                : __('Confirm your email address first. Then jobs can be posted once a moderator approves your company.')"
+                ? __('Your company cannot post jobs right now. Contact support if you think this is a mistake.')
+                : __('Confirm your email address first, using the link we emailed you. Then you can post jobs.')"
             icon="alert"
             :actionUrl="route('employer.dashboard')"
             :actionLabel="__('Back to dashboard')"
@@ -212,7 +212,7 @@
                     @endif
                     <p class="text-base text-slate mt-6">
                         {{ $job?->company?->trust_tier->value >= config('rokz.jobs.auto_approve_tier')
-                            ? __('Your company is trusted, so the job goes live as soon as you submit.')
+                            ? __('The job goes live as soon as you submit. If our automatic checks spot something, a moderator looks at it first.')
                             : __('A moderator reviews every job before it goes live. We will email you the decision.') }}
                     </p>
                 @endif

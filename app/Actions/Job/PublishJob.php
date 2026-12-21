@@ -2,6 +2,7 @@
 
 namespace App\Actions\Job;
 
+use App\Actions\Company\JobAllowance;
 use App\Enums\JobStatus;
 use App\Models\Job;
 use App\Models\User;
@@ -14,8 +15,9 @@ use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 /**
- * Submits a finished draft. Trusted companies (tier 2+) go live at once unless
- * the scam or duplicate checks flag the job; everyone else waits for a moderator.
+ * Submits a finished draft. Companies at or above rokz.jobs.auto_approve_tier (every
+ * company, by default) go live at once unless the scam or duplicate checks flag the job;
+ * a flagged job waits for a moderator. JobAllowance caps how many jobs are open at once.
  */
 class PublishJob
 {
@@ -23,6 +25,7 @@ class PublishJob
         private ApproveJob $approve,
         private ScamHeuristicService $scam,
         private DuplicateDetectionService $duplicates,
+        private JobAllowance $allowance,
     ) {}
 
     public function handle(Job $job, User $actor): Job
@@ -47,9 +50,12 @@ class PublishJob
             ]);
         }
 
-        RateLimiter::hit($key, 86400);
+        return DB::transaction(function () use ($job, $actor, $key) {
+            // Free slot, else one job credit, else refused (rolls the transaction back).
+            $this->allowance->claim($job);
+            // Counted only once the job is accepted, so a refused submit costs no attempt.
+            RateLimiter::hit($key, 86400);
 
-        return DB::transaction(function () use ($job, $actor) {
             $flags = $this->scam->flags($job);
 
             foreach ($this->duplicates->find($job) as $duplicate) {

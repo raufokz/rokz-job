@@ -27,7 +27,7 @@ it('creates a candidate with a linked profile and the candidate role', function 
     Notification::assertSentTo($user, VerifyEmail::class);
 });
 
-it('creates an employer who owns a new tier 0 company waiting for review', function () {
+it('creates an employer who owns a new tier 0 company that can post at once', function () {
     $user = app(RegisterEmployer::class)->handle([
         'name' => 'Bilal Ahmed',
         'company_name' => 'Indus Logistics',
@@ -44,7 +44,7 @@ it('creates an employer who owns a new tier 0 company waiting for review', funct
         ->and($company)->toBeInstanceOf(Company::class)
         ->and($company->owner_id)->toBe($user->id)
         ->and($company->trust_tier)->toBe(CompanyTrustTier::TIER_0)
-        ->and($company->status)->toBe(CompanyStatus::PENDING)
+        ->and($company->status)->toBe(CompanyStatus::APPROVED)
         ->and($company->users()->first()->pivot->role)->toBe('owner');
 
     Notification::assertSentTo($user, VerifyEmail::class);

@@ -10,6 +10,7 @@ use App\Services\Search\SearchDriver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The only way public pages find jobs (CLAUDE.md rule 7). Live jobs only, every company.
@@ -95,7 +96,11 @@ class JobSearchService
             $this->whereMonthlyPayAtLeast($query, $filters->salaryMin);
         }
 
-        return $query->orderByDesc('jobs.published_at')->orderByDesc('jobs.id');
+        // After keyword relevance (when there is a keyword), verified companies come first,
+        // then the newest jobs (product ruling, spec §3.16).
+        return $query
+            ->orderByDesc(DB::table('companies')->select('is_verified')->whereColumn('companies.id', 'jobs.company_id'))
+            ->orderByDesc('jobs.published_at')->orderByDesc('jobs.id');
     }
 
     /** @param  Builder<Job>  $query */

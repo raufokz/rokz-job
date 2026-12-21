@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Actions\Company\JobAllowance;
 use App\Enums\CompanyStatus;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -19,6 +20,12 @@ class CompanyInfolist
                 TextEntry::make('trust_tier')->label(__('Trust tier'))->formatStateUsing(fn ($state) => $state->value),
                 IconEntry::make('is_verified')->label(__('Verified'))->boolean(),
                 TextEntry::make('verification_method')->label(__('Verified by'))->placeholder(__('Not verified')),
+                TextEntry::make('job_credits')->label(__('Job credits')),
+                TextEntry::make('open_jobs')->label(__('Open jobs'))
+                    ->getStateUsing(fn ($record) => __(':open (:free free)', [
+                        'open' => app(JobAllowance::class)->openCount($record),
+                        'free' => JobAllowance::free(),
+                    ])),
             ]),
             Section::make(__('Owner'))->columns(2)->schema([
                 TextEntry::make('owner.name')->label(__('Name')),

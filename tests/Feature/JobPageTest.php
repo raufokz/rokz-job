@@ -11,9 +11,11 @@ use App\Models\JobType;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
+/** A live job from a verified company: only those carry JobPosting (spec §3.16). */
 function publicJob(array $attributes = []): Job
 {
     return Job::factory()->approved()->create(array_merge([
+        'company_id' => fn () => Company::factory()->create(['is_verified' => true])->id,
         'title' => 'Laravel Developer',
         'description' => '<p>Build payment tools for small shops.</p>',
         'requirements' => '<ul><li>Three years of PHP</li></ul>',
@@ -61,12 +63,20 @@ it('describes a live job as a JobPosting Google can read', function () {
         ->and($schemas['BreadcrumbList']['itemListElement'])->toHaveCount(3);
 });
 
+it('keeps an unverified company job indexable but out of Google for Jobs', function () {
+    $job = publicJob(['company_id' => Company::factory()->create(['is_verified' => false])->id]);
+    $response = $this->get('/jobs/'.$job->slug)->assertOk()
+        ->assertSee('<meta name="robots" content="index, follow">', false);
+
+    expect(collect(jsonLd($response->getContent()))->pluck('@type'))->not->toContain('JobPosting')->toContain('BreadcrumbList');
+});
+
 it('leaves hidden pay out of the schema and the page', function () {
     $job = publicJob(['salary_min' => 300000, 'salary_max' => 400000, 'hide_salary' => true]);
     $html = $this->get('/jobs/'.$job->slug)->assertOk()->getContent();
 
     $posting = collect(jsonLd($html))->firstWhere('@type', 'JobPosting');
-    expect($posting)->not->toHaveKey('baseSalary')
+    expect($posting)->toBeArray()->not->toHaveKey('baseSalary')
         ->and($html)->not->toContain('300,000');
 });
 
