@@ -20,6 +20,11 @@ class PublishArticle
             throw ValidationException::withMessages(['body' => __('An article needs at least :min words before it can be published.', ['min' => $min])]);
         }
 
+        // Imported drafts flag facts a person must confirm; none may reach the public.
+        if (str_contains((string) $article->body, '[CHECK')) {
+            throw ValidationException::withMessages(['body' => __('Remove every [CHECK] note first: confirm each fact it marks, then delete the note.')]);
+        }
+
         // Republishing keeps the first publication date.
         $article->forceFill([
             'status' => ArticleStatus::PUBLISHED,
