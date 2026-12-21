@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CompanyController;
 use App\Http\Controllers\Public\ForEmployersController;
 use App\Http\Controllers\Public\HomeController;
@@ -44,6 +45,9 @@ Route::get('/jobs', PublicJobsIndex::class)->middleware('throttle:search')->name
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('companies.show');
 Route::get('/categories', [LandingController::class, 'categories'])->name('categories.index');
+Route::get('/career-advice', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/career-advice/topic/{slug}', [ArticleController::class, 'topic'])->where('slug', '[a-z0-9-]+')->name('articles.topic');
+Route::get('/career-advice/{slug}', [ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('articles.show');
 Route::get('/salary-guide', SalaryGuideController::class)->name('salary-guide');
 Route::get('/for-employers', ForEmployersController::class)->name('for-employers');
 Route::get('/locations/{city}', [LandingController::class, 'city'])->where('city', '[a-z0-9-]+')->name('landing.city');

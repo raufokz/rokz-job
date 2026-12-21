@@ -44,3 +44,10 @@
 .rich-text ol { list-style: decimal; padding-left: 24px; }
 .rich-text li + li { margin-top: 4px; }
 .rich-text a { text-decoration: underline; color: theme(colors.primary.dark); }
+
+/* Purified staff articles (/career-advice). Builds on .rich-text. */
+.article-body > * + * { margin-top: 16px; }
+.article-body h2 { margin-top: 32px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: theme(colors.ink); }
+.article-body h3 { margin-top: 24px; font-size: 1.25rem; line-height: 1.2; font-weight: 600; color: theme(colors.ink); }
+.article-body h4 { margin-top: 24px; font-size: 1.125rem; line-height: 1.2; font-weight: 600; color: theme(colors.ink); }
+.article-body blockquote { border-left: 4px solid theme(colors.line); padding-left: 16px; color: theme(colors.slate); }

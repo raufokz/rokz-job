@@ -5,18 +5,19 @@ namespace App\Support;
 use Mews\Purifier\Facades\Purifier;
 
 /**
- * Cleans employer-supplied rich text before it is stored.
+ * Cleans rich text (employer posts, staff articles) before it is stored.
  * Anything rendered with {!! !!} must have passed through here.
  */
 final class RichText
 {
-    public static function clean(?string $html): ?string
+    /** @param  string  $profile  a config/purifier.php settings key: 'job' or 'article' */
+    public static function clean(?string $html, string $profile = 'job'): ?string
     {
         if ($html === null || trim($html) === '') {
             return null;
         }
 
-        $clean = trim((string) Purifier::clean($html, 'job'));
+        $clean = trim((string) Purifier::clean($html, $profile));
 
         return $clean === '' ? null : $clean;
     }

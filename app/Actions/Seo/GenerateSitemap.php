@@ -3,6 +3,8 @@
 namespace App\Actions\Seo;
 
 use App\Enums\CompanyStatus;
+use App\Models\Article;
+use App\Models\ArticleCategory;
 use App\Models\Company;
 use App\Models\Job;
 use App\Models\Scopes\CompanyScope;
@@ -15,7 +17,8 @@ use Spatie\Sitemap\Tags\Url;
 /**
  * Writes the public sitemap: only pages that are indexable today.
  * Live jobs, approved companies, the static hubs, the landing pages that pass
- * the spec §13 three-job gate, and the salary guide once it has figures. Never anything behind a login.
+ * the spec §13 three-job gate, the salary guide once it has figures, and
+ * published career advice. Never anything behind a login.
  */
 class GenerateSitemap
 {
@@ -56,6 +59,21 @@ class GenerateSitemap
             ->chunk(1000, function ($companies) use ($sitemap) {
                 foreach ($companies as $company) {
                     $sitemap->add(Url::create(route('companies.show', $company->slug))->setLastModificationDate($company->updated_at));
+                }
+            });
+
+        // Career advice: published articles, and the list and topic pages once they have any.
+        if (Article::query()->published()->exists()) {
+            $sitemap->add(Url::create(route('articles.index'))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+        }
+
+        ArticleCategory::query()->whereHas('publishedArticles')->orderBy('id')->get(['id', 'slug'])
+            ->each(fn (ArticleCategory $topic) => $sitemap->add(Url::create(route('articles.topic', $topic->slug))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)));
+
+        Article::query()->published()->select(['id', 'slug', 'updated_at'])->orderBy('id')
+            ->chunk(1000, function ($articles) use ($sitemap) {
+                foreach ($articles as $article) {
+                    $sitemap->add(Url::create(route('articles.show', $article->slug))->setLastModificationDate($article->updated_at));
                 }
             });
 

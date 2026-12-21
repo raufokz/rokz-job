@@ -107,6 +107,7 @@
                     <li><a href="{{ route('jobs.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('All jobs') }}</a></li>
                     <li><a href="{{ route('categories.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Categories') }}</a></li>
                     <li><a href="{{ route('salary-guide') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Salary guide') }}</a></li>
+                    <li><a href="{{ route('articles.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Career advice') }}</a></li>
                     @if(Route::has('companies.index'))
                         <li><a href="{{ route('companies.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Companies') }}</a></li>
                     @endif

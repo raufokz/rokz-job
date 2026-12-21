@@ -33,6 +33,12 @@ return [
         'sitemap_path' => env('ROKZ_SITEMAP_PATH', public_path('sitemap.xml')),
     ],
 
+    'articles' => [
+        // Guards against thin content: a shorter article cannot be published.
+        'min_words_to_publish' => 300,
+        'per_page' => 12,
+    ],
+
     'cvs' => [
         'disk' => env('ROKZ_CV_DISK', 'cvs-local'),
         'max_kb' => 5120,

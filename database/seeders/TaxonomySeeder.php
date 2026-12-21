@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\ArticleCategory;
 use App\Models\City;
 use App\Models\Country;
 use App\Models\EducationLevel;
@@ -193,6 +194,22 @@ class TaxonomySeeder extends Seeder
                     'name' => $skill,
                     'is_approved' => true,
                 ]
+            );
+        }
+
+        // Career advice topics (/career-advice/topic/{slug}). Admins may rename them later.
+        $topics = [
+            ['name' => 'CV & resume', 'description' => 'Write a CV that gets past screening software and in front of a recruiter.'],
+            ['name' => 'Interviews', 'description' => 'Prepare for interviews, answer common questions and follow up well.'],
+            ['name' => 'Job search', 'description' => 'Find the right openings, apply well and keep track of every application.'],
+            ['name' => 'Salary & pay', 'description' => 'Understand pay, compare offers and negotiate with confidence.'],
+            ['name' => 'Career growth', 'description' => 'Build skills, change careers and grow in the job you have.'],
+        ];
+
+        foreach ($topics as $index => $topic) {
+            ArticleCategory::updateOrCreate(
+                ['slug' => Str::slug($topic['name'])],
+                ['name' => $topic['name'], 'description' => $topic['description'], 'sort_order' => $index + 1],
             );
         }
     }

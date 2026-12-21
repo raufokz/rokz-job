@@ -43,6 +43,18 @@ return [
             'AutoFormat.RemoveEmpty' => true,
             'CSS.AllowedProperties' => [],
         ],
+        // Career advice articles written by ROKZ staff. Headings, lists, quotes and links;
+        // no style, images or scripts. External links open in a new tab with nofollow.
+        'article' => [
+            'HTML.Doctype' => 'HTML 4.01 Transitional',
+            'HTML.Allowed' => 'p,br,strong,b,em,i,u,ul,ol,li,h2,h3,h4,blockquote,a[href]',
+            'HTML.TargetBlank' => true,
+            'HTML.Nofollow' => true,
+            'URI.AllowedSchemes' => ['http' => true, 'https' => true, 'mailto' => true],
+            'AutoFormat.AutoParagraph' => true,
+            'AutoFormat.RemoveEmpty' => true,
+            'CSS.AllowedProperties' => [],
+        ],
         'test' => [
             'Attr.EnableID' => 'true',
         ],
