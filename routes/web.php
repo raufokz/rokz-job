@@ -19,6 +19,7 @@ use App\Livewire\Auth\RegisterEmployer;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
+use App\Livewire\Candidate\ProfileEditor;
 use App\Livewire\Candidate\SavedJobs;
 use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
@@ -113,6 +114,7 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
     ->group(function () {
         Route::get('/dashboard', CandidateDashboard::class)->name('dashboard');
 
+        Route::get('/profile', ProfileEditor::class)->name('profile');
         Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');
 
         // Built in Phases 4–6.

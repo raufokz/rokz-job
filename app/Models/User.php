@@ -103,6 +103,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->user_type === UserType::ADMIN;
     }
 
+    /** @return HasOne<CandidateProfile, $this> */
     public function candidateProfile(): HasOne
     {
         return $this->hasOne(CandidateProfile::class);

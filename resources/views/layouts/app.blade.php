@@ -25,6 +25,7 @@
         $links = match (true) {
             $user?->isCandidate() => [
                 ['route' => 'candidate.dashboard', 'match' => 'candidate.dashboard', 'label' => __('Overview')],
+                ['route' => 'candidate.profile', 'match' => 'candidate.profile*', 'label' => __('Profile')],
                 ['route' => 'candidate.resumes', 'match' => 'candidate.resumes*', 'label' => __('My CVs')],
                 ['route' => 'candidate.applications', 'match' => 'candidate.applications*', 'label' => __('Applications')],
                 ['route' => 'candidate.saved-jobs', 'match' => 'candidate.saved-jobs*', 'label' => __('Saved jobs')],

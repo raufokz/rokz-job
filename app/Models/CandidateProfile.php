@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\Availability;
+use App\Enums\ProfileVisibility;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property Availability $availability
+ * @property ProfileVisibility $visibility
+ */
 class CandidateProfile extends Model
 {
     use HasFactory;
@@ -37,19 +43,24 @@ class CandidateProfile extends Model
     {
         return [
             'is_open_to_work' => 'boolean',
+            'availability' => Availability::class,
+            'visibility' => ProfileVisibility::class,
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<City, $this> */
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
     }
 
+    /** @return BelongsTo<JobCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(JobCategory::class, 'job_category_id');
