@@ -217,6 +217,13 @@ R1 mentions optional guest apply.
 ### 3.15 Conflict: admin panel — Filament vs custom vs Nova
 **Ruling — Filament 4 at `/admin`.**
 
+### 3.16 Product ruling (2026-12-22): open posting, free allowance, verified perks
+Owner's decision; it replaces "auto-approve for trust tier ≥ 2" (§5.6, §18.1).
+- **Open posting.** A new company is approved on signup. Once the email is verified, its jobs go live on submit. A job the scam or duplicate checks flag still waits for a moderator. Moderators act after the fact: suspend a company, or close a reported job.
+- **Signup email.** Free providers (gmail.com etc.) are allowed but never verify a company. Disposable inboxes (`rokz.companies.disposable_email_domains`) are refused.
+- **Free allowance.** A company may have `rokz.jobs.free_open_jobs` (3) open jobs at once: pending, changes requested, live or paused. Each job beyond that spends one `job_credits`, granted by a moderator in `/admin` and logged. Checkout stays Phase 3 (§20).
+- **Verified perks** (`is_verified`, trust tier ≥ 1): the Verified badge, ranking above unverified jobs in search when relevance ties, and JobPosting structured data. Unverified jobs stay indexable but carry no JobPosting.
+
 ---
 
 ## 4. Gap analysis — missing features
