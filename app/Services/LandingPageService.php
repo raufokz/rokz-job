@@ -142,4 +142,10 @@ class LandingPageService
     {
         return Job::query()->withoutGlobalScope(CompanyScope::class)->live()->reorder();
     }
+
+    /** Live government jobs: /government-jobs is indexed (and in the sitemap) from minJobs() up. */
+    public function governmentJobCount(): int
+    {
+        return $this->liveJobs()->whereHas('company', fn (Builder $q) => $q->where('is_government', true))->count();
+    }
 }

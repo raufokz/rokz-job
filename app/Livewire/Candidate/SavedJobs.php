@@ -30,7 +30,7 @@ class SavedJobs extends Component
         $saved = SavedJob::query()
             ->where('user_id', auth()->id())
             ->whereHas('job')
-            ->with(['job' => fn ($q) => $q->with(['company:id,name,slug,logo,is_verified,status', 'city:id,name,slug', 'jobType:id,name,slug'])])
+            ->with(['job' => fn ($q) => $q->with(['company:id,name,slug,logo,is_verified,is_government,status', 'city:id,name,slug', 'jobType:id,name,slug'])])
             ->latest()
             ->paginate(15);
 

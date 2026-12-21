@@ -28,6 +28,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $expires_at
  * @property Carbon|null $submitted_at
  * @property Carbon|null $published_at
+ * @property string|null $source_url
+ * @property string|null $source_reference
  */
 #[ScopedBy([CompanyScope::class])]
 class Job extends Model
@@ -36,6 +38,7 @@ class Job extends Model
 
     /**
      * Note: status, approved_by, company_id, and created_by are excluded from $fillable per security rules.
+     * So are source_url and source_reference: only SaveGovernmentJob sets them.
      */
     protected $fillable = [
         'title',

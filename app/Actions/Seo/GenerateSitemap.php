@@ -39,6 +39,10 @@ class GenerateSitemap
 
         $sitemap->add(Url::create(route('for-employers'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
 
+        if ($this->landing->governmentJobCount() >= $this->landing->minJobs()) {
+            $sitemap->add(Url::create(route('government-jobs'))->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
+        }
+
         // Same gate as the page's own robots tag: no figures, not indexed.
         if ($this->salaryGuide->rows()->isNotEmpty()) {
             $sitemap->add(Url::create(route('salary-guide'))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));

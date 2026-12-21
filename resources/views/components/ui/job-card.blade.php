@@ -33,7 +33,9 @@ $tag = 'h'.max(2, min(4, (int) $headingLevel));
                 @if($companyName)
                     <p class="text-sm text-slate mt-1">
                         {{ $companyName }}
-                        @if($job->company?->is_verified)
+                        @if($job->company?->is_government)
+                            <span class="text-primary-dark">· {{ __('Government') }}</span>
+                        @elseif($job->company?->is_verified)
                             <span class="text-primary-dark">· {{ __('Verified') }}</span>
                         @endif
                     </p>

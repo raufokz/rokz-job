@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CompanyStatus;
 use App\Enums\CompanyTrustTier;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +47,7 @@ class Company extends Model
     {
         return [
             'is_verified' => 'boolean',
+            'is_government' => 'boolean',
             'verified_at' => 'datetime',
             'trust_tier' => CompanyTrustTier::class,
             'status' => CompanyStatus::class,
@@ -74,6 +76,16 @@ class Company extends Model
     public function jobs(): HasMany
     {
         return $this->hasMany(Job::class);
+    }
+
+    /**
+     * Jobs live on the public site right now.
+     *
+     * @return HasMany<Job, $this>
+     */
+    public function liveJobs(): HasMany
+    {
+        return $this->hasMany(Job::class)->withoutGlobalScope(CompanyScope::class)->live();
     }
 
     public function applications(): HasMany

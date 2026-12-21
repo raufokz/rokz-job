@@ -72,6 +72,10 @@ class JobsIndex extends Component
     #[Url(as: 'with_salary', except: false)]
     public $withSalary = false;
 
+    /** @var mixed */
+    #[Url(as: 'govt', except: false)]
+    public $government = false;
+
     /** The keyword box is only applied on submit, not on every keystroke. */
     public string $keyword = '';
 
@@ -102,6 +106,7 @@ class JobsIndex extends Component
         match ($filter) {
             'verified' => $this->verified = false,
             'with_salary' => $this->withSalary = false,
+            'govt' => $this->government = false,
             'salary_min' => $this->salaryMin = '',
             'q' => $this->q = $this->keyword = '',
             default => in_array($filter, ['city', 'category', 'type', 'mode', 'level', 'education', 'posted'], true)
@@ -154,7 +159,7 @@ class JobsIndex extends Component
             'q' => $this->q, 'city' => $this->city, 'category' => $this->category, 'type' => $this->type,
             'mode' => $this->mode, 'level' => $this->level, 'education' => $this->education,
             'salary_min' => $this->salaryMin, 'posted' => $this->posted,
-            'verified' => $this->verified, 'with_salary' => $this->withSalary,
+            'verified' => $this->verified, 'with_salary' => $this->withSalary, 'govt' => $this->government,
         ]);
     }
 
@@ -172,6 +177,7 @@ class JobsIndex extends Component
         $this->posted = (string) $f->posted;
         $this->verified = $f->verified;
         $this->withSalary = $f->withSalary;
+        $this->government = $f->government;
     }
 
     /** @return array<string, Collection<int, covariant Model>> */
@@ -210,6 +216,7 @@ class JobsIndex extends Component
             $f->posted !== null ? ['key' => 'posted', 'label' => self::postedOptions()[$f->posted]] : null,
             $f->verified ? ['key' => 'verified', 'label' => __('Verified companies')] : null,
             $f->withSalary ? ['key' => 'with_salary', 'label' => __('Salary shown')] : null,
+            $f->government ? ['key' => 'govt', 'label' => __('Government jobs')] : null,
         ]));
     }
 

@@ -30,7 +30,32 @@
             <aside class="space-y-4" aria-label="{{ __('Applying') }}">
                 <x-ui.card>
                     <div class="space-y-4">
-                        @if($state === 'live')
+                        @if($job->company->is_government)
+                            <div class="space-y-2">
+                                <x-ui.badge variant="primary" size="sm">{{ __('Government job') }}</x-ui.badge>
+                                @if($job->source_reference)
+                                    <p class="text-sm text-slate">{{ __('Source: :source', ['source' => $job->source_reference]) }}</p>
+                                @endif
+                                @if($job->source_url && preg_match('#^https?://#', $job->source_url))
+                                    <a href="{{ $job->source_url }}" target="_blank" rel="nofollow noopener noreferrer"
+                                        class="inline-flex items-center min-h-11 text-base text-primary-dark underline underline-offset-4">
+                                        {{ __('View the official advertisement') }}<span class="sr-only"> {{ __('(opens in a new tab)') }}</span>
+                                    </a>
+                                @endif
+                            </div>
+                        @endif
+
+                        @if($state === 'live' && $job->company->is_government)
+                            {{-- Government jobs apply on the official site; without an apply link, the ad says how. --}}
+                            @if(str_starts_with((string) $job->external_url, 'https://'))
+                                <x-ui.button :href="$job->external_url" class="w-full" target="_blank" rel="nofollow noopener noreferrer">
+                                    {{ __('Apply on the official site') }}<span class="sr-only"> {{ __('(opens in a new tab)') }}</span>
+                                </x-ui.button>
+                            @else
+                                <p class="text-base text-ink font-semibold">{{ __('Apply as the official advertisement says') }}</p>
+                            @endif
+                            <p class="text-sm text-slate">{{ __('ROKZ copied this job from the official advertisement: check the details there. Pay any application fee only the way the advertisement says, never to an agent.') }}</p>
+                        @elseif($state === 'live')
                             @switch($job->apply_method)
                                 @case(\App\Enums\ApplyMethod::EXTERNAL_URL)
                                     {{-- Saved as https only (SaveJobDraft); checked again because it lands in an href. --}}
@@ -63,7 +88,7 @@
                             @endif
                             @if($state === 'live' && $job->expires_at)
                                 <div class="flex justify-between gap-4">
-                                    <dt class="text-slate">{{ __('Open until') }}</dt>
+                                    <dt class="text-slate">{{ $job->company->is_government ? __('Last date') : __('Open until') }}</dt>
                                     <dd class="text-ink"><time datetime="{{ $job->expires_at->toIso8601String() }}">{{ $job->expires_at->toFormattedDateString() }}</time></dd>
                                 </div>
                             @endif

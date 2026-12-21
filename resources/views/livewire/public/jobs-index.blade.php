@@ -48,11 +48,11 @@
                     {{ __('Wait a minute, then change a filter again.') }}
                 </x-ui.alert>
             @else
-                <div wire:loading.delay wire:target="search, remove, clearAll, city, category, type, mode, level, education, salaryMin, posted, verified, withSalary">
+                <div wire:loading.delay wire:target="search, remove, clearAll, city, category, type, mode, level, education, salaryMin, posted, verified, withSalary, government">
                     <x-ui.skeleton type="card" :count="3" />
                 </div>
 
-                <div wire:loading.remove.delay wire:target="search, remove, clearAll, city, category, type, mode, level, education, salaryMin, posted, verified, withSalary" class="space-y-4">
+                <div wire:loading.remove.delay wire:target="search, remove, clearAll, city, category, type, mode, level, education, salaryMin, posted, verified, withSalary, government" class="space-y-4">
                     @if($jobs->isEmpty())
                         @if($filters->isEmpty())
                             <x-ui.empty-state

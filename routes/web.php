@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CompanyController;
 use App\Http\Controllers\Public\ForEmployersController;
+use App\Http\Controllers\Public\GovernmentJobsController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\JobShowController;
 use App\Http\Controllers\Public\LandingController;
@@ -51,6 +52,7 @@ Route::get('/career-advice/topic/{slug}', [ArticleController::class, 'topic'])->
 Route::get('/career-advice/{slug}', [ArticleController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('articles.show');
 Route::get('/salary-guide', SalaryGuideController::class)->name('salary-guide');
 Route::get('/for-employers', ForEmployersController::class)->name('for-employers');
+Route::get('/government-jobs', GovernmentJobsController::class)->name('government-jobs');
 Route::get('/locations/{city}', [LandingController::class, 'city'])->where('city', '[a-z0-9-]+')->name('landing.city');
 // Spec §11 programmatic page, e.g. /software-technology-jobs-in-lahore.
 Route::get('/{category}-jobs-in-{city}', [LandingController::class, 'categoryCity'])

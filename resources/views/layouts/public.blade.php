@@ -116,6 +116,7 @@
             <nav aria-label="{{ __('For employers') }}">
                 <p class="font-semibold text-ink">{{ __('For employers') }}</p>
                 <ul class="mt-2 space-y-1">
+                    <li><a href="{{ route('government-jobs') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Government jobs') }}</a></li>
                     <li><a href="{{ route('for-employers') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Hire on ROKZ') }}</a></li>
                     <li><a href="{{ route('register.employer') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Post a job') }}</a></li>
                 </ul>

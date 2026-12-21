@@ -19,7 +19,7 @@ class JobSearchService
 {
     public function __construct(private SearchDriver $driver) {}
 
-    private const CARD_RELATIONS = ['company:id,name,slug,logo,is_verified', 'city:id,name,slug', 'jobType:id,name,slug'];
+    private const CARD_RELATIONS = ['company:id,name,slug,logo,is_verified,is_government', 'city:id,name,slug', 'jobType:id,name,slug'];
 
     /**
      * Live jobs in the same category, newest first.
@@ -85,6 +85,10 @@ class JobSearchService
 
         if ($filters->verified) {
             $query->whereHas('company', fn (Builder $q) => $q->where('is_verified', true));
+        }
+
+        if ($filters->government) {
+            $query->whereHas('company', fn (Builder $q) => $q->where('is_government', true));
         }
 
         if ($filters->withSalary || $filters->salaryMin !== null) {

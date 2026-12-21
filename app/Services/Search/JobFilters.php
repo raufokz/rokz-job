@@ -5,7 +5,7 @@ namespace App\Services\Search;
 use App\Enums\RemoteType;
 
 /**
- * The 11 public job filters, read from the URL.
+ * The 12 public job filters, read from the URL.
  * Anything malformed is dropped rather than rejected: a hand-edited URL still shows jobs.
  */
 final readonly class JobFilters
@@ -24,6 +24,7 @@ final readonly class JobFilters
         public ?string $posted = null,
         public bool $verified = false,
         public bool $withSalary = false,
+        public bool $government = false,
     ) {}
 
     /** @param  array<string, mixed>  $input */
@@ -45,6 +46,7 @@ final readonly class JobFilters
             posted: $posted,
             verified: self::flag($input['verified'] ?? null),
             withSalary: self::flag($input['with_salary'] ?? null),
+            government: self::flag($input['govt'] ?? null),
         );
     }
 
@@ -67,6 +69,7 @@ final readonly class JobFilters
             'posted' => $this->posted,
             'verified' => $this->verified ? 1 : null,
             'with_salary' => $this->withSalary ? 1 : null,
+            'govt' => $this->government ? 1 : null,
         ], fn ($v) => $v !== null && $v !== '');
     }
 

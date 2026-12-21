@@ -76,5 +76,9 @@
             <input type="checkbox" wire:model.live="withSalary" class="w-5 h-5 rounded border-slate text-primary">
             {{ __('Salary shown only') }}
         </label>
+        <label class="flex items-center gap-3 min-h-11 text-base text-ink">
+            <input type="checkbox" wire:model.live="government" class="w-5 h-5 rounded border-slate text-primary">
+            {{ __('Government jobs only') }}
+        </label>
     </fieldset>
 </div>
