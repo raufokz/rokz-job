@@ -55,3 +55,7 @@ it('blocks only the private areas in production', function () {
         ->assertSee('Disallow: /admin')
         ->assertDontSee("Disallow: /\n", false);
 });
+
+it('describes ROKZ as an organization for search engines', function () {
+    $this->get('/')->assertSee('"@type":"Organization","name":"ROKZ"', false);
+});

@@ -27,6 +27,11 @@ class HomeController extends Controller
                 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => route('jobs.index').'?q={search_term_string}'],
                 'query-input' => 'required name=search_term_string',
             ],
+        ])->withSchema([
+            // No logo or social profiles yet: add them here once ROKZ has them.
+            '@type' => 'Organization',
+            'name' => 'ROKZ',
+            'url' => route('home'),
         ]);
 
         return view('public.home', [
