@@ -6,7 +6,7 @@ use App\Models\CandidateProfile;
 use App\Models\User;
 
 /**
- * Ten checks, ten points each. Each missing one is also the next thing to do,
+ * Twelve checks, equally weighted. Each missing one is also the next thing to do,
  * and knows which profile step (or the CV page) fixes it.
  */
 final class ProfileCompletion
@@ -21,9 +21,13 @@ final class ProfileCompletion
         'experience' => UpdateCandidateProfile::WORK,
         'education' => UpdateCandidateProfile::WORK,
         'links' => UpdateCandidateProfile::WORK,
+        'background' => UpdateCandidateProfile::BACKGROUND,
+        'skills' => UpdateCandidateProfile::BACKGROUND,
         'salary' => UpdateCandidateProfile::PREFERENCES,
         'cv' => null,
     ];
+
+    public const MIN_SKILLS = 3;
 
     /** @param  array<string, bool>  $checks */
     private function __construct(public readonly array $checks) {}
@@ -42,9 +46,20 @@ final class ProfileCompletion
             'experience' => $profile->experience_level_id !== null,
             'education' => $profile->education_level_id !== null,
             'links' => filled($profile->linkedin) || filled($profile->github) || filled($profile->portfolio_url),
+            'background' => $user->experiences()->exists() || $user->educations()->exists(),
+            'skills' => $user->skills()->count() >= self::MIN_SKILLS,
             'salary' => $profile->expected_salary !== null,
             'cv' => $user->resumes()->exists(),
         ]);
+    }
+
+    /** Recomputes the stored score after a change outside the profile form (sections, skills). */
+    public static function store(User $user): void
+    {
+        $profile = $user->candidateProfile()->first();
+        if ($profile !== null) {
+            $profile->forceFill(['profile_completion' => self::for($user, $profile)->percent()])->save();
+        }
     }
 
     public function percent(): int
@@ -64,6 +79,8 @@ final class ProfileCompletion
             'experience' => __('Choose your experience level'),
             'education' => __('Choose your education level'),
             'links' => __('Add a LinkedIn, GitHub or portfolio link'),
+            'background' => __('Add a job or a qualification'),
+            'skills' => __('Add at least :count skills', ['count' => self::MIN_SKILLS]),
             'salary' => __('Add your expected salary'),
             'cv' => __('Build or upload a CV'),
         ];

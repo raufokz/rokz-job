@@ -17,8 +17,9 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Four optional steps: basics, work, preferences, privacy.
- * Each "Save" goes through UpdateCandidateProfile; blocking goes through BlockCompany.
+ * Five optional steps: basics, work, experience & skills, preferences, privacy.
+ * Form steps save through UpdateCandidateProfile; the sections step is the nested
+ * ProfileSections component; blocking goes through BlockCompany.
  */
 class ProfileEditor extends Component
 {
@@ -159,6 +160,13 @@ class ProfileEditor extends Component
     /** Save this step, then open the next one (or stay on the last). */
     public function save(UpdateCandidateProfile $update): void
     {
+        // The sections step saves each entry as it is made: "Continue" only moves on.
+        if ($this->step === UpdateCandidateProfile::BACKGROUND) {
+            $this->goTo($this->step + 1);
+
+            return;
+        }
+
         $this->attempted = true;
         $this->validate();
 
@@ -213,6 +221,7 @@ class ProfileEditor extends Component
             'steps' => [
                 UpdateCandidateProfile::BASICS => __('Basics'),
                 UpdateCandidateProfile::WORK => __('Work'),
+                UpdateCandidateProfile::BACKGROUND => __('Experience & skills'),
                 UpdateCandidateProfile::PREFERENCES => __('Preferences'),
                 UpdateCandidateProfile::PRIVACY => __('Privacy'),
             ],

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
- * Saves one step of the candidate profile editor. Every field is optional:
+ * Saves one form step of the candidate profile editor. Every field is optional:
  * a candidate can stop after any step and come back later.
  */
 class UpdateCandidateProfile
@@ -21,11 +21,14 @@ class UpdateCandidateProfile
 
     public const WORK = 2;
 
-    public const PREFERENCES = 3;
+    /** Experience, education, projects, certifications, languages and skills: saved by ProfileEntries and CandidateSkills. */
+    public const BACKGROUND = 3;
 
-    public const PRIVACY = 4;
+    public const PREFERENCES = 4;
 
-    public const STEPS = 4;
+    public const PRIVACY = 5;
+
+    public const STEPS = 5;
 
     /** @return array<string, mixed> */
     public static function rules(int $step): array
@@ -57,6 +60,7 @@ class UpdateCandidateProfile
             self::PRIVACY => [
                 'visibility' => ['required', Rule::enum(ProfileVisibility::class)],
             ],
+            self::BACKGROUND => [],
             default => throw new \InvalidArgumentException("Unknown profile step {$step}."),
         };
     }
@@ -77,6 +81,10 @@ class UpdateCandidateProfile
     {
         if (! $user->isCandidate()) {
             throw new AuthorizationException(__('Only candidates have a profile.'));
+        }
+
+        if ($step === self::BACKGROUND) {
+            throw new \InvalidArgumentException('Profile sections are saved by ProfileEntries and CandidateSkills.');
         }
 
         $data = Validator::make($data, self::rules($step), self::messages())->validate();

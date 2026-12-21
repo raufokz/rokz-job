@@ -109,6 +109,42 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasOne(CandidateProfile::class);
     }
 
+    /** @return HasMany<CandidateExperience, $this> */
+    public function experiences(): HasMany
+    {
+        return $this->hasMany(CandidateExperience::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<CandidateEducation, $this> */
+    public function educations(): HasMany
+    {
+        return $this->hasMany(CandidateEducation::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<CandidateProject, $this> */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(CandidateProject::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<CandidateCertification, $this> */
+    public function certifications(): HasMany
+    {
+        return $this->hasMany(CandidateCertification::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return HasMany<CandidateLanguage, $this> */
+    public function candidateLanguages(): HasMany
+    {
+        return $this->hasMany(CandidateLanguage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** @return BelongsToMany<Skill, $this> */
+    public function skills(): BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class, 'candidate_skill')->withPivot('sort_order')->orderByPivot('sort_order')->orderBy('candidate_skill.id');
+    }
+
     public function resumes(): HasMany
     {
         return $this->hasMany(Resume::class);

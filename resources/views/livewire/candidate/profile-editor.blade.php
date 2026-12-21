@@ -1,4 +1,5 @@
 <div class="space-y-6 max-w-3xl">
+    @php($S = \App\Actions\Candidate\UpdateCandidateProfile::class)
     <x-ui.request-error />
 
     <div>
@@ -23,26 +24,33 @@
 
     {{-- Every step is optional, so every step is a link. --}}
     <nav aria-label="{{ __('Profile steps') }}">
-        <ol class="grid grid-cols-4 gap-2">
+        <ol class="grid grid-cols-5 gap-2">
             @foreach($steps as $number => $label)
                 <li>
                     <button type="button" wire:click="goTo({{ $number }})" @if($number === $step) aria-current="step" @endif
                         class="w-full min-h-11 flex flex-col items-start gap-1 text-left rounded-controls">
                         <span class="block h-1 w-full rounded-pills {{ $number <= $step ? 'bg-primary' : 'bg-line' }}"></span>
-                        <span class="text-sm {{ $number === $step ? 'font-semibold text-ink' : 'text-primary-dark underline' }}">{{ $label }}</span>
+                        {{-- On a phone the bars carry the steps; the current name is in the heading above. --}}
+                        <span class="sr-only sm:not-sr-only text-sm {{ $number === $step ? 'font-semibold text-ink' : 'text-primary-dark underline' }}">{{ $label }}</span>
                     </button>
                 </li>
             @endforeach
         </ol>
     </nav>
 
+    {{-- Outside the form below: it has forms of its own. --}}
+    @if($step === $S::BACKGROUND)
+        <livewire:candidate.profile-sections />
+    @endif
+
     <form wire:submit="save" novalidate class="space-y-4"
           x-data x-on:profile-step-changed.window="$nextTick(() => $el.querySelector('input, select, textarea')?.focus())">
         <x-ui.error-summary :show="$attempted" :fields="array_fill_keys(array_keys($this->getRules()), '')" />
 
+        @if($step !== $S::BACKGROUND)
         <x-ui.card>
             <div class="space-y-4">
-                @if($step === 1)
+                @if($step === $S::BASICS)
                     <x-ui.input :label="__('Full name')" wire:model.blur="name" :error="$errors->first('name')" autocomplete="name" required />
                     <x-ui.input :label="__('Phone number (optional)')" type="tel" inputmode="tel" wire:model.blur="phone" :error="$errors->first('phone')" autocomplete="tel" :hint="__('Only employers you apply to can see it.')" />
                     <x-ui.select :label="__('City (optional)')" wire:model.blur="city_id" :error="$errors->first('city_id')">
@@ -52,7 +60,7 @@
                         @endforeach
                     </x-ui.select>
                     <x-ui.input :label="__('Headline (optional)')" wire:model.blur="headline" :error="$errors->first('headline')" maxlength="120" :hint="__('One line about you, for example: Laravel developer with 3 years of experience')" />
-                @elseif($step === 2)
+                @elseif($step === $S::WORK)
                     <x-ui.textarea :label="__('Summary (optional)')" rows="5" wire:model.blur="summary" :error="$errors->first('summary')" maxlength="2000" :hint="__('Two or three lines: the role you want, your experience and your strongest skill.')" />
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-ui.select :label="__('Kind of work (optional)')" wire:model.blur="job_category_id" :error="$errors->first('job_category_id')">
@@ -78,7 +86,7 @@
                     <x-ui.input :label="__('LinkedIn (optional)')" type="url" inputmode="url" placeholder="https://www.linkedin.com/in/…" wire:model.blur="linkedin" :error="$errors->first('linkedin')" />
                     <x-ui.input :label="__('GitHub (optional)')" type="url" inputmode="url" placeholder="https://github.com/…" wire:model.blur="github" :error="$errors->first('github')" />
                     <x-ui.input :label="__('Portfolio (optional)')" type="url" inputmode="url" placeholder="https://" wire:model.blur="portfolio_url" :error="$errors->first('portfolio_url')" />
-                @elseif($step === 3)
+                @elseif($step === $S::PREFERENCES)
                     <div class="grid gap-4 grid-cols-[1fr_8rem]">
                         <x-ui.input :label="__('Expected salary a month (optional)')" type="number" inputmode="numeric" min="0" wire:model.blur="expected_salary" :error="$errors->first('expected_salary')" />
                         <x-ui.select :label="__('Currency')" wire:model.blur="salary_currency" :error="$errors->first('salary_currency')">
@@ -118,6 +126,7 @@
                 @endif
             </div>
         </x-ui.card>
+        @endif
 
         {{-- On a phone the main button stays under the thumb. --}}
         <div class="sticky bottom-0 z-30 -mx-4 px-4 py-3 bg-canvas border-t border-line sm:static sm:mx-0 sm:p-0 sm:bg-transparent sm:border-0">
@@ -133,14 +142,14 @@
                     </p>
                 </div>
                 <x-ui.button type="submit" size="lg" class="w-full sm:w-auto" wire:loading.attr="disabled" wire:target="save">
-                    <span wire:loading.remove wire:target="save">{{ $step < count($steps) ? __('Save and continue') : __('Save') }}</span>
+                    <span wire:loading.remove wire:target="save">{{ $step === $S::BACKGROUND ? __('Continue') : ($step < count($steps) ? __('Save and continue') : __('Save')) }}</span>
                     <span wire:loading wire:target="save">{{ __('Saving…') }}</span>
                 </x-ui.button>
             </div>
         </div>
     </form>
 
-    @if($step === 4)
+    @if($step === $S::PRIVACY)
         <x-ui.card :title="__('Blocked companies')" :subtitle="__('A blocked company never sees your profile or your CVs, even if you change who can see your profile.')">
             <div class="space-y-4">
                 @if($blocked->count() < $blockLimit)

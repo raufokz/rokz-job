@@ -35,7 +35,7 @@ it('saves one step at a time and leaves the other steps alone', function () {
         ->and($profile->country_id)->toBe($lahore->country_id)
         ->and($profile->visibility)->toBe(ProfileVisibility::PRIVATE)
         ->and($profile->is_open_to_work)->toBeTrue()
-        ->and($profile->profile_completion)->toBe(30);
+        ->and($profile->profile_completion)->toBe(25); // 3 of 12 checks
 });
 
 it('rejects bad input with field errors', function (int $step, array $data, string $field) {
@@ -93,19 +93,19 @@ it('prefills the editor, saves a step and moves on', function () {
 });
 
 it('opens the step named in the URL, within range', function () {
-    $this->actingAs($this->candidate)->get('/candidate/profile?step=3')
+    $this->actingAs($this->candidate)->get('/candidate/profile?step=4')
         ->assertOk()
         ->assertSee(__('When can you start?'))
         ->assertSee('noindex', false);
 
-    Livewire::actingAs($this->candidate)->withQueryParams(['step' => 99])->test(ProfileEditor::class)->assertSet('step', 4);
+    Livewire::actingAs($this->candidate)->withQueryParams(['step' => 99])->test(ProfileEditor::class)->assertSet('step', 5);
 });
 
 it('finds approved companies to block, blocks and unblocks them', function () {
     $acme = Company::factory()->create(['name' => 'Acme Traders']);
     Company::factory()->create(['name' => 'Acme Pending', 'status' => CompanyStatus::PENDING]);
 
-    $editor = Livewire::actingAs($this->candidate)->withQueryParams(['step' => 4])->test(ProfileEditor::class)
+    $editor = Livewire::actingAs($this->candidate)->withQueryParams(['step' => 5])->test(ProfileEditor::class)
         ->set('blockSearch', 'acme')
         ->assertSee('Acme Traders')
         ->assertDontSee('Acme Pending')
@@ -125,7 +125,7 @@ it('finds approved companies to block, blocks and unblocks them', function () {
 it('refuses to block a company that is not approved, or past the limit', function () {
     $pending = Company::factory()->create(['status' => CompanyStatus::PENDING]);
 
-    Livewire::actingAs($this->candidate)->withQueryParams(['step' => 4])->test(ProfileEditor::class)
+    Livewire::actingAs($this->candidate)->withQueryParams(['step' => 5])->test(ProfileEditor::class)
         ->call('block', $pending->id)
         ->assertHasErrors(['blockSearch']);
 

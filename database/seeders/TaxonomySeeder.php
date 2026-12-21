@@ -10,6 +10,7 @@ use App\Models\ExperienceLevel;
 use App\Models\Industry;
 use App\Models\JobCategory;
 use App\Models\JobType;
+use App\Models\Language;
 use App\Models\Skill;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -195,6 +196,18 @@ class TaxonomySeeder extends Seeder
                     'is_approved' => true,
                 ]
             );
+        }
+
+        // Languages for candidate profiles: Pakistan's main languages, then widely used foreign ones.
+        $languages = [
+            'en' => 'English', 'ur' => 'Urdu', 'pa' => 'Punjabi', 'sd' => 'Sindhi', 'ps' => 'Pashto',
+            'bal' => 'Balochi', 'skr' => 'Saraiki', 'hno' => 'Hindko', 'brh' => 'Brahui', 'ar' => 'Arabic',
+            'fa' => 'Persian', 'zh' => 'Chinese', 'tr' => 'Turkish', 'fr' => 'French', 'de' => 'German',
+            'es' => 'Spanish', 'ja' => 'Japanese', 'ko' => 'Korean', 'ru' => 'Russian', 'it' => 'Italian',
+        ];
+
+        foreach ($languages as $code => $name) {
+            Language::updateOrCreate(['code' => $code], ['name' => $name]);
         }
 
         // Career advice topics (/career-advice/topic/{slug}). Admins may rename them later.
