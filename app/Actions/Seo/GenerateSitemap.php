@@ -7,21 +7,22 @@ use App\Models\Company;
 use App\Models\Job;
 use App\Models\Scopes\CompanyScope;
 use App\Services\LandingPageService;
+use App\Services\SalaryGuideService;
 use Illuminate\Support\Facades\File;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
 
 /**
  * Writes the public sitemap: only pages that are indexable today.
- * Live jobs, approved companies, the static hubs and the landing pages
- * that pass the spec §13 three-job gate. Never anything behind a login.
+ * Live jobs, approved companies, the static hubs, the landing pages that pass
+ * the spec §13 three-job gate, and the salary guide once it has figures. Never anything behind a login.
  */
 class GenerateSitemap
 {
     /** The protocol limit per file; past this the sitemap must be split into an index. */
     public const MAX_URLS = 50_000;
 
-    public function __construct(private LandingPageService $landing) {}
+    public function __construct(private LandingPageService $landing, private SalaryGuideService $salaryGuide) {}
 
     /** @return int the number of URLs written */
     public function handle(?string $path = null): int
@@ -31,6 +32,13 @@ class GenerateSitemap
 
         foreach (['home', 'jobs.index', 'companies.index', 'categories.index'] as $name) {
             $sitemap->add(Url::create(route($name))->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
+        }
+
+        $sitemap->add(Url::create(route('for-employers'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
+
+        // Same gate as the page's own robots tag: no figures, not indexed.
+        if ($this->salaryGuide->rows()->isNotEmpty()) {
+            $sitemap->add(Url::create(route('salary-guide'))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         }
 
         Job::query()->withoutGlobalScope(CompanyScope::class)->live()->reorder()

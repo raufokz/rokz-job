@@ -106,6 +106,7 @@
                 <ul class="mt-2 space-y-1">
                     <li><a href="{{ route('jobs.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('All jobs') }}</a></li>
                     <li><a href="{{ route('categories.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Categories') }}</a></li>
+                    <li><a href="{{ route('salary-guide') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Salary guide') }}</a></li>
                     @if(Route::has('companies.index'))
                         <li><a href="{{ route('companies.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Companies') }}</a></li>
                     @endif
@@ -114,6 +115,7 @@
             <nav aria-label="{{ __('For employers') }}">
                 <p class="font-semibold text-ink">{{ __('For employers') }}</p>
                 <ul class="mt-2 space-y-1">
+                    <li><a href="{{ route('for-employers') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Hire on ROKZ') }}</a></li>
                     <li><a href="{{ route('register.employer') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Post a job') }}</a></li>
                 </ul>
             </nav>

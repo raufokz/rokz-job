@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Public\CompanyController;
+use App\Http\Controllers\Public\ForEmployersController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\JobShowController;
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\RobotsController;
+use App\Http\Controllers\Public\SalaryGuideController;
 use App\Http\Controllers\StyleGuideController;
 use App\Http\Middleware\EnsureUserType;
 use App\Http\Middleware\NoIndex;
@@ -42,6 +44,8 @@ Route::get('/jobs', PublicJobsIndex::class)->middleware('throttle:search')->name
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/companies/{slug}', [CompanyController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('companies.show');
 Route::get('/categories', [LandingController::class, 'categories'])->name('categories.index');
+Route::get('/salary-guide', SalaryGuideController::class)->name('salary-guide');
+Route::get('/for-employers', ForEmployersController::class)->name('for-employers');
 Route::get('/locations/{city}', [LandingController::class, 'city'])->where('city', '[a-z0-9-]+')->name('landing.city');
 // Spec §11 programmatic page, e.g. /software-technology-jobs-in-lahore.
 Route::get('/{category}-jobs-in-{city}', [LandingController::class, 'categoryCity'])

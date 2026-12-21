@@ -27,6 +27,8 @@ return [
     'seo' => [
         // Spec §13: a programmatic landing page is indexed (and in the sitemap) only with this many live jobs.
         'landing_min_jobs' => 3,
+        // A category shows in the salary guide only with this many live jobs that show a PKR salary.
+        'salary_guide_min_jobs' => 5,
         // Rebuilt daily by rokz:sitemap; robots.txt links to it once it exists.
         'sitemap_path' => env('ROKZ_SITEMAP_PATH', public_path('sitemap.xml')),
     ],
