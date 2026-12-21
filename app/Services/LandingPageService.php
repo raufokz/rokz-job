@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\City;
+use App\Models\Company;
 use App\Models\Job;
 use App\Models\JobCategory;
 use App\Models\Scopes\CompanyScope;
@@ -16,6 +17,13 @@ use Illuminate\Support\Collection;
  */
 class LandingPageService
 {
+    /** Companies named on a landing page, and nearby cities linked from it. */
+    public const TOP_COMPANIES = 3;
+
+    public const NEARBY_CITIES = 5;
+
+    public function __construct(private SalaryGuideService $salaries) {}
+
     public function minJobs(): int
     {
         return (int) config('rokz.seo.landing_min_jobs');
@@ -56,7 +64,7 @@ class LandingPageService
         $counts = $this->liveJobs()->selectRaw('jobs.city_id, COUNT(*) as live')->whereNotNull('jobs.city_id')
             ->groupBy('jobs.city_id')->havingRaw('COUNT(*) >= ?', [$this->minJobs()])->pluck('live', 'city_id');
 
-        return City::query()->whereKey($counts->keys())->orderBy('name')->get(['id', 'name', 'slug']);
+        return City::query()->whereKey($counts->keys())->orderBy('name')->get(['id', 'name', 'slug', 'lat', 'lng']);
     }
 
     /**
@@ -76,6 +84,57 @@ class LandingPageService
             ->filter(fn ($p) => $categories->has($p->job_category_id) && $cities->has($p->city_id))
             ->map(fn ($p) => ['category' => $categories[$p->job_category_id], 'city' => $cities[$p->city_id]])
             ->values();
+    }
+
+    /**
+     * Real figures for a landing page: who is hiring there and, once enough jobs show it, typical pay.
+     *
+     * @return array{companies: Collection<int, Company>, companyCount: int, pay: array{jobs: int, low: int, median: int, high: int}|null}
+     */
+    public function insights(City $city, ?JobCategory $category = null): array
+    {
+        $perCompany = $this->liveJobs()->selectRaw('jobs.company_id, COUNT(*) as live')
+            ->where('jobs.city_id', $city->id)
+            ->when($category !== null, fn (Builder $q) => $q->where('jobs.job_category_id', $category?->id))
+            ->groupBy('jobs.company_id')->orderByDesc('live')->orderBy('jobs.company_id')
+            ->pluck('live', 'company_id');
+
+        $top = $perCompany->keys()->take(self::TOP_COMPANIES);
+        $companies = Company::query()->whereKey($top)->get(['id', 'name', 'slug'])
+            ->sortBy(fn (Company $c) => $top->search($c->id))->values();
+
+        return [
+            'companies' => $companies,
+            'companyCount' => $perCompany->count(),
+            'pay' => $this->salaries->forPlace($city->id, $category?->id),
+        ];
+    }
+
+    /**
+     * Indexable cities nearest to this one, by straight-line distance.
+     *
+     * @return Collection<int, City>
+     */
+    public function nearbyCities(City $city): Collection
+    {
+        if ($city->lat === null || $city->lng === null) {
+            return collect();
+        }
+
+        return $this->indexableCities()
+            ->filter(fn (City $other) => $other->id !== $city->id && $other->lat !== null && $other->lng !== null)
+            ->sortBy(fn (City $other) => $this->distanceKm((float) $city->lat, (float) $city->lng, (float) $other->lat, (float) $other->lng))
+            ->take(self::NEARBY_CITIES)
+            ->values();
+    }
+
+    private function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return 6371 * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 
     /** @return Builder<Job> */

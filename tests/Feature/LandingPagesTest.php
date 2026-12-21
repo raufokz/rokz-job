@@ -109,3 +109,66 @@ it('runs a fixed number of queries for a landing page', function () {
 
     expect($count())->toBe($few);
 });
+
+it('titles and describes a landing page from live data: count, who is hiring, typical pay', function () {
+    $acme = Company::factory()->create(['name' => 'Acme Systems']);
+    $beta = Company::factory()->create(['name' => 'Beta Labs']);
+    liveIn($this->lahore, $this->software, 3, ['company_id' => $acme->id]);
+    liveIn($this->lahore, $this->software, 1, ['company_id' => $beta->id]);
+
+    $this->get('/software-technology-jobs-in-lahore')
+        ->assertOk()
+        ->assertSee('<title>4 Software jobs in Lahore — ROKZ</title>', false)
+        ->assertSee('4 open Software jobs in Lahore from approved employers. Hiring now: Acme Systems, Beta Labs.')
+        ->assertSee(route('companies.show', $acme->slug), false)
+        ->assertDontSee(__('Typical pay a month'));
+
+    // Five jobs showing a PKR monthly salary unlock the pay figure.
+    liveIn($this->lahore, $this->software, 5, ['company_id' => $acme->id, 'salary_min' => 100000, 'salary_max' => null, 'salary_currency' => 'PKR', 'salary_period' => 'month', 'hide_salary' => false]);
+
+    $this->get('/software-technology-jobs-in-lahore')
+        ->assertSee('<title>9 Software jobs in Lahore — ROKZ</title>', false)
+        ->assertSee(__('Typical pay a month'))
+        ->assertSee('PKR 100,000')
+        ->assertSee(route('salary-guide'), false);
+});
+
+it('keeps the plain title and no figures when nothing is live', function () {
+    $this->get('/locations/lahore')
+        ->assertSee('<title>Jobs in Lahore — ROKZ</title>', false)
+        ->assertDontSee(__('Companies hiring'));
+});
+
+it('links a city to the nearest indexable cities, nearest first', function () {
+    $this->lahore->update(['lat' => 31.5204, 'lng' => 74.3587]);
+    $islamabad = City::factory()->create(['name' => 'Islamabad', 'slug' => 'islamabad', 'lat' => 33.6844, 'lng' => 73.0479]);
+    $karachi = City::factory()->create(['name' => 'Karachi', 'slug' => 'karachi', 'lat' => 24.8607, 'lng' => 67.0011]);
+    $multan = City::factory()->create(['name' => 'Multan', 'slug' => 'multan', 'lat' => 30.1575, 'lng' => 71.5249]);
+    liveIn($islamabad, count: 3);
+    liveIn($karachi, count: 3);
+    liveIn($multan, count: 2); // below the gate: never linked
+
+    $html = $this->get('/locations/lahore')->assertSee(__('Jobs near :city', ['city' => 'Lahore']))->getContent();
+
+    expect($html)->not->toContain(route('landing.city', 'multan'))
+        ->and(strpos($html, route('landing.city', 'islamabad')))->toBeLessThan(strpos($html, route('landing.city', 'karachi')));
+});
+
+it('links a category in city page to the same category elsewhere and other categories here, gated', function () {
+    $karachi = City::factory()->create(['name' => 'Karachi', 'slug' => 'karachi']);
+    $quetta = City::factory()->create(['name' => 'Quetta', 'slug' => 'quetta']);
+    $marketing = JobCategory::factory()->create(['name' => 'Marketing', 'slug' => 'marketing']);
+    $sales = JobCategory::factory()->create(['name' => 'Sales', 'slug' => 'sales']);
+    liveIn($this->lahore, $this->software, 3);
+    liveIn($karachi, $this->software, 3);
+    liveIn($quetta, $this->software, 2);
+    liveIn($this->lahore, $marketing, 3);
+    liveIn($this->lahore, $sales, 1);
+
+    $this->get('/software-technology-jobs-in-lahore')
+        ->assertSee('/software-technology-jobs-in-karachi', false)
+        ->assertSee('/marketing-jobs-in-lahore', false)
+        ->assertSee(route('landing.city', 'lahore'), false)
+        ->assertDontSee('/software-technology-jobs-in-quetta', false)
+        ->assertDontSee('/sales-jobs-in-lahore', false);
+});
