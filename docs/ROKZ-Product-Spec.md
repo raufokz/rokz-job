@@ -224,6 +224,11 @@ Owner's decision; it replaces "auto-approve for trust tier ≥ 2" (§5.6, §18.1
 - **Free allowance.** A company may have `rokz.jobs.free_open_jobs` (3) open jobs at once: pending, changes requested, live or paused. Each job beyond that spends one `job_credits`, granted by a moderator in `/admin` and logged. Checkout stays Phase 3 (§20).
 - **Verified perks** (`is_verified`, trust tier ≥ 1): the Verified badge, ranking above unverified jobs in search when relevance ties, and JobPosting structured data. Unverified jobs stay indexable but carry no JobPosting.
 
+### 3.17 Product ruling (2026-12-22): government jobs and aggregated listings
+Answers §25 point 5, in part.
+- **Government jobs.** Staff copy each one by hand in `/admin` from an official advertisement or portal. The job must link the source and name where it appeared (`source_url`, `source_reference`). A department is a company flagged `is_government`, created by staff and verified. Government jobs go live at once, close at the end of the last date (Pakistan time), take no free-allowance slot, carry JobPosting, and apply on the official site or as the advertisement says. `/government-jobs` follows the landing-page gate (§13).
+- **Aggregated feeds** (job APIs, employers' ATS feeds) only under a written partner agreement or the employer's permission, and only as those terms allow. Nothing is scraped. Until then, none are imported.
+
 ---
 
 ## 4. Gap analysis — missing features
