@@ -58,7 +58,7 @@ return [
             'report' => false,
         ],
 
-        // Production: a private Cloudflare R2 bucket (needs league/flysystem-aws-s3-v3).
+        // Production: a private Cloudflare R2 bucket.
         'cvs-r2' => [
             'driver' => 's3',
             'key' => env('R2_ACCESS_KEY_ID'),
@@ -67,6 +67,9 @@ return [
             'bucket' => env('R2_CV_BUCKET'),
             'endpoint' => env('R2_ENDPOINT'),
             'use_path_style_endpoint' => true,
+            // The AWS SDK adds a CRC32 checksum to every upload by default; R2 lists that as unsupported.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
             'visibility' => 'private',
             'throw' => true,
             'report' => false,
