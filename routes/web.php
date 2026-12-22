@@ -20,10 +20,14 @@ use App\Livewire\Auth\RegisterCandidate;
 use App\Livewire\Auth\RegisterEmployer;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Candidate\ApplicationDetail;
+use App\Livewire\Candidate\Applications;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
 use App\Livewire\Candidate\ProfileEditor;
 use App\Livewire\Candidate\Resumes;
 use App\Livewire\Candidate\SavedJobs;
+use App\Livewire\Employer\ApplicantDetail;
+use App\Livewire\Employer\Applicants;
 use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
 use App\Livewire\Employer\JobsIndex;
@@ -63,6 +67,16 @@ Route::get('/{category}-jobs-in-{city}', [LandingController::class, 'categoryCit
 // Guests tap 'Sign in to save/report': auth stores this URL as intended, then it returns to the job.
 Route::get('/jobs/{slug}/sign-in', fn (string $slug) => redirect()->route('jobs.show', $slug))
     ->middleware('auth')->where('slug', '[a-z0-9-]+')->name('jobs.sign-in');
+// Guests tap Apply: sign in or register, then the job page opens with the apply sheet up.
+// Someone who still has to verify their email comes back to it from the link in that email.
+Route::get('/jobs/{slug}/apply', function (Request $request, string $slug) {
+    $sheet = route('jobs.show', ['slug' => $slug, 'apply' => 1]);
+    if (! $request->user()->hasVerifiedEmail()) {
+        redirect()->setIntendedUrl($sheet);
+    }
+
+    return redirect($sheet);
+})->middleware('auth')->where('slug', '[a-z0-9-]+')->name('jobs.apply');
 Route::get('/jobs/{slug}', JobShowController::class)->where('slug', '[a-z0-9-]+')->name('jobs.show');
 
 // Phase 4 builds the CV builder; until then it opens the candidate dashboard.
@@ -126,11 +140,12 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
 
         Route::get('/profile', ProfileEditor::class)->name('profile');
         Route::get('/cv', Resumes::class)->name('resumes');
+        Route::get('/applications', Applications::class)->name('applications');
+        Route::get('/applications/{application}', ApplicationDetail::class)->whereNumber('application')->name('applications.show');
         Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');
 
         // Built in Phases 4–6.
         foreach ([
-            'applications' => 'Applications',
             'alerts' => 'Job alerts',
         ] as $path => $title) {
             Route::view("/{$path}", 'portal.not-built', [
@@ -156,15 +171,8 @@ Route::middleware(['auth', EnsureUserType::class.':employer', NoIndex::class])
         Route::get('/jobs/create', JobWizard::class)->name('jobs.create');
         Route::get('/jobs/{job}/edit', JobWizard::class)->name('jobs.edit');
 
-        // Built in Phases 2 and 5.
-        foreach ([
-            'applicants' => ['applicants', 'Applicants'],
-        ] as $path => [$name, $title]) {
-            Route::view("/{$path}", 'portal.not-built', [
-                'title' => $title,
-                'back' => '/employer/dashboard',
-            ])->name($name);
-        }
+        Route::get('/applicants', Applicants::class)->name('applicants');
+        Route::get('/applicants/{application}', ApplicantDetail::class)->whereNumber('application')->name('applicants.show');
     });
 
 /*

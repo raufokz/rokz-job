@@ -1,4 +1,5 @@
-<x-public-layout :seo="$seo">
+{{-- The Apply bar is fixed to the bottom on phones, so the page leaves room for it. --}}
+<x-public-layout :seo="$seo" :body-class="\App\Actions\Application\SubmitApplication::takesApplications($job) ? 'pb-20 lg:pb-0' : ''">
     <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
         <nav aria-label="{{ __('Breadcrumb') }}">
             <ol class="flex flex-wrap items-center gap-1 text-sm text-slate">
@@ -72,8 +73,7 @@
                                     <p class="text-sm text-slate">{{ __('Send your CV to :email. Never pay a fee to apply for a job.', ['email' => $job->apply_email]) }}</p>
                                     @break
                                 @default
-                                    <p class="text-base text-ink font-semibold">{{ __('Applying on ROKZ opens soon') }}</p>
-                                    <p class="text-sm text-slate">{{ __('Two-tap applications are being built. Check back on this page to apply.') }}</p>
+                                    <livewire:public.apply-to-job :job="$job" />
                             @endswitch
                         @endif
 

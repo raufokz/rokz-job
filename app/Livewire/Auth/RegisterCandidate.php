@@ -76,7 +76,8 @@ class RegisterCandidate extends Component
         Auth::login($user);
         session()->regenerate();
 
-        return $this->redirect(AuthRedirectService::redirectUrl($user));
+        // Back to the job they were applying for, if they came from one.
+        return $this->redirectIntended(AuthRedirectService::redirectUrl($user));
     }
 
     public function render(): View

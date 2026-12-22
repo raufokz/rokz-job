@@ -43,6 +43,11 @@ return [
         'per_page' => 12,
     ],
 
+    'applications' => [
+        'per_hour' => 30,
+        'per_day' => 100,
+    ],
+
     'cvs' => [
         'disk' => env('ROKZ_CV_DISK', 'cvs-local'),
         'max_kb' => 5120,

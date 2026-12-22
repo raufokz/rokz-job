@@ -4,12 +4,18 @@ namespace App\Models;
 
 use App\Enums\ApplicationStatus;
 use App\Models\Scopes\CompanyScope;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property ApplicationStatus $status
+ * @property bool $is_viewed_by_employer
+ */
 #[ScopedBy([CompanyScope::class])]
 class Application extends Model
 {
@@ -38,16 +44,37 @@ class Application extends Model
         ];
     }
 
+    /**
+     * One candidate's applications with what a list row shows, newest first. A job or
+     * company that has since been removed still shows by name.
+     *
+     * @param  Builder<Application>  $query
+     */
+    #[Scope]
+    protected function forCandidateList(Builder $query, User $candidate): void
+    {
+        $query->where('applications.user_id', $candidate->id)
+            ->with([
+                'job' => fn ($q) => $q->withTrashed()->select(['id', 'company_id', 'title', 'slug', 'status', 'expires_at', 'city_id', 'remote_type', 'deleted_at', 'salary_currency'])
+                    ->with(['company:id,name,status', 'city:id,name']),
+                'company' => fn ($q) => $q->withTrashed()->select(['id', 'name', 'deleted_at']),
+            ])
+            ->latest('applied_at')->latest('id');
+    }
+
+    /** @return BelongsTo<Job, $this> */
     public function job(): BelongsTo
     {
         return $this->belongsTo(Job::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function candidate(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return BelongsTo<Company, $this> */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);

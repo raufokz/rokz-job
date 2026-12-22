@@ -40,7 +40,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-full flex flex-col bg-wash">
+<body class="min-h-full flex flex-col bg-wash {{ $bodyClass ?? '' }}">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-canvas focus:px-4 focus:py-2 focus:rounded-controls">
         {{ __('Skip to content') }}
     </a>

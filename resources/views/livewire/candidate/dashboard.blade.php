@@ -45,6 +45,11 @@
                     :actionLabel="__('Find jobs')"
                 />
             @else
+                <ul class="space-y-4 mb-4" role="list">
+                    @foreach($recent as $application)
+                        <li>@include('livewire.candidate.partials.application-card')</li>
+                    @endforeach
+                </ul>
                 <x-ui.button :href="route('candidate.applications')" variant="outline">{{ __('See all applications') }}</x-ui.button>
             @endif
         </x-ui.card>

@@ -86,6 +86,12 @@
                         </p>
                     @endif
 
+                    @if($job->applications_count > 0)
+                        <div>
+                            <x-ui.button size="sm" variant="outline" :href="route('employer.applicants', ['job' => $job->id])" aria-label="{{ __('See applicants for :title', ['title' => $job->title]) }}">{{ __('See applicants') }}</x-ui.button>
+                        </div>
+                    @endif
+
                     @if($canManage)
                         <div class="flex flex-wrap gap-2">
                             @switch($job->status)

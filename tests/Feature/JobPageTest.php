@@ -88,7 +88,7 @@ it('keeps an ended job at 200 with a banner, no JobPosting and similar open jobs
         ->assertOk()
         ->assertSee(__('This job is no longer open'))
         ->assertSee('Similar Open Role')
-        ->assertDontSee(__('Applying on ROKZ opens soon'));
+        ->assertDontSee(__('Apply now'));
 
     expect(collect(jsonLd($response->getContent()))->pluck('@type')->all())->toBe(['BreadcrumbList']);
 })->with([JobStatus::CLOSED, JobStatus::EXPIRED]);

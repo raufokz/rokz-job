@@ -48,6 +48,10 @@
             <x-ui.stat :label="__('Applicants')" :value="$company->applications_count" />
         </section>
 
+        @if($company->applications_count > 0)
+            <x-ui.button :href="route('employer.applicants')" class="w-full sm:w-auto">{{ __('See applicants') }}</x-ui.button>
+        @endif
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <x-ui.card :title="__('Your jobs')" class="lg:col-span-2">
                 @if($company->live_jobs_count === 0 && $company->status !== \App\Enums\CompanyStatus::APPROVED)
