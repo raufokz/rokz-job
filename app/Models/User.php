@@ -145,6 +145,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->belongsToMany(Skill::class, 'candidate_skill')->withPivot('sort_order')->orderByPivot('sort_order')->orderBy('candidate_skill.id');
     }
 
+    /** @return HasMany<Resume, $this> */
     public function resumes(): HasMany
     {
         return $this->hasMany(Resume::class);

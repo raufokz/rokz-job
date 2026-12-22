@@ -46,6 +46,7 @@ return [
     'cvs' => [
         'disk' => env('ROKZ_CV_DISK', 'cvs-local'),
         'max_kb' => 5120,
+        'max_per_candidate' => 10,
         // Signed download links and the storage URLs behind them live this long.
         'url_minutes' => 5,
     ],

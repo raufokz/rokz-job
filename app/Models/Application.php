@@ -53,9 +53,14 @@ class Application extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /**
+     * The CV that was sent, even if the candidate has since deleted it from their list.
+     *
+     * @return BelongsTo<Resume, $this>
+     */
     public function resume(): BelongsTo
     {
-        return $this->belongsTo(Resume::class);
+        return $this->belongsTo(Resume::class)->withTrashed();
     }
 
     public function statusHistories(): HasMany

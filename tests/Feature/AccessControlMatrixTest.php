@@ -14,7 +14,7 @@ use App\Models\User;
 $expectations = [
     '/candidate/dashboard' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
     '/candidate/profile' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
-    '/candidate/resumes' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
+    '/candidate/cv' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
     '/candidate/applications' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
     '/candidate/saved-jobs' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
     '/candidate/alerts' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],

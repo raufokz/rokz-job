@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\DownloadResumeController;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CompanyController;
 use App\Http\Controllers\Public\ForEmployersController;
@@ -21,6 +22,7 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
 use App\Livewire\Candidate\ProfileEditor;
+use App\Livewire\Candidate\Resumes;
 use App\Livewire\Candidate\SavedJobs;
 use App\Livewire\Employer\CompanyProfile;
 use App\Livewire\Employer\Dashboard as EmployerDashboard;
@@ -104,6 +106,12 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
     })->name('logout');
 });
 
+// CV files: the only route to one. Candidates, employers and super admins share it; ResumePolicy decides.
+Route::get('/cv/{resume}/download', DownloadResumeController::class)
+    ->withTrashed()
+    ->middleware(['auth', 'signed', 'throttle:60,1', NoIndex::class])
+    ->name('cv.download');
+
 /*
 |--------------------------------------------------------------------------
 | Candidate portal
@@ -117,11 +125,11 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
         Route::get('/dashboard', CandidateDashboard::class)->name('dashboard');
 
         Route::get('/profile', ProfileEditor::class)->name('profile');
+        Route::get('/cv', Resumes::class)->name('resumes');
         Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');
 
         // Built in Phases 4–6.
         foreach ([
-            'resumes' => 'My CVs',
             'applications' => 'Applications',
             'alerts' => 'Job alerts',
         ] as $path => $title) {

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\ResumeType;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Resume extends Model
@@ -13,19 +15,13 @@ class Resume extends Model
     use HasFactory, SoftDeletes;
 
     /**
-     * Note: ats_score, user_id, and parsed_data are excluded from $fillable per security rules.
+     * Note: user_id, is_default, ats_score, parsed_data and every file column are excluded from
+     * $fillable: only the Resume actions set them, so no request can point a CV at another file.
      */
     protected $fillable = [
         'title',
-        'type',
-        'is_default',
-        'file_path',
-        'file_name',
-        'file_size',
-        'mime_type',
         'template_key',
         'content',
-        'rendered_pdf_path',
     ];
 
     protected function casts(): array
@@ -43,5 +39,15 @@ class Resume extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Every application this CV was sent with, whichever company it went to.
+     *
+     * @return HasMany<Application, $this>
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class)->withoutGlobalScope(CompanyScope::class);
     }
 }
