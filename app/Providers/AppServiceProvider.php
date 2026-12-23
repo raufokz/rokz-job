@@ -7,6 +7,7 @@ use App\Services\Search\SearchDriver;
 use App\Support\SearchRateLimit;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Emails are Markdown. Without this, a job title such as "[Claim offer](https://…)"
+        // would arrive as a working link in an email from ROKZ.
+        Markdown::withSecuredEncoding();
+
         // CLAUDE.md: search 60/min per IP. Livewire filter changes share this budget (SearchRateLimit).
         RateLimiter::for(SearchRateLimit::LIMITER, fn (Request $request) => Limit::perMinute((int) config('rokz.search.per_minute'))
             ->by(SearchRateLimit::limiterKey((string) $request->ip())));
