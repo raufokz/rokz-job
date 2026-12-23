@@ -12,6 +12,7 @@ use App\Http\Controllers\Public\JobShowController;
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\RobotsController;
 use App\Http\Controllers\Public\SalaryGuideController;
+use App\Http\Controllers\Public\UnsubscribeJobAlertsController;
 use App\Http\Controllers\StyleGuideController;
 use App\Http\Middleware\EnsureUserType;
 use App\Http\Middleware\NoIndex;
@@ -24,6 +25,7 @@ use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Candidate\ApplicationDetail;
 use App\Livewire\Candidate\Applications;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
+use App\Livewire\Candidate\JobAlerts;
 use App\Livewire\Candidate\ProfileEditor;
 use App\Livewire\Candidate\ResumeBuilder;
 use App\Livewire\Candidate\Resumes;
@@ -35,6 +37,7 @@ use App\Livewire\Employer\Dashboard as EmployerDashboard;
 use App\Livewire\Employer\JobsIndex;
 use App\Livewire\Employer\JobWizard;
 use App\Livewire\Public\JobsIndex as PublicJobsIndex;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -123,6 +126,14 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
     })->name('logout');
 });
 
+// The link in job alert emails. Signed instead of logged in; POST has no CSRF token because
+// mail clients send it themselves (RFC 8058).
+Route::middleware(['signed', 'throttle:30,1', NoIndex::class])->group(function () {
+    Route::get('/unsubscribe/job-alerts/{user}', [UnsubscribeJobAlertsController::class, 'show'])->whereNumber('user')->name('unsubscribe.job-alerts');
+    Route::post('/unsubscribe/job-alerts/{user}', [UnsubscribeJobAlertsController::class, 'store'])->whereNumber('user')
+        ->withoutMiddleware(ValidateCsrfToken::class);
+});
+
 // CV files: the only route to one. Candidates, employers and super admins share it; ResumePolicy decides.
 Route::get('/cv/{resume}/download', DownloadResumeController::class)
     ->withTrashed()
@@ -148,16 +159,7 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
         Route::get('/applications', Applications::class)->name('applications');
         Route::get('/applications/{application}', ApplicationDetail::class)->whereNumber('application')->name('applications.show');
         Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');
-
-        // Built in Phases 4–6.
-        foreach ([
-            'alerts' => 'Job alerts',
-        ] as $path => $title) {
-            Route::view("/{$path}", 'portal.not-built', [
-                'title' => $title,
-                'back' => '/candidate/dashboard',
-            ])->name($path);
-        }
+        Route::get('/alerts', JobAlerts::class)->name('alerts');
     });
 
 /*

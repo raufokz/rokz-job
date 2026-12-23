@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\Company;
 use App\Models\Job;
 use App\Models\Scopes\CompanyScope;
+use App\Models\User;
 use App\Services\Search\JobFilters;
 use App\Services\Search\SearchDriver;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -57,6 +59,49 @@ class JobSearchService
             ->with(self::CARD_RELATIONS)
             ->paginate($perPage ?? config('rokz.search.per_page'), ['jobs.*'], 'page', $page)
             ->withQueryString();
+    }
+
+    /**
+     * Jobs that went live from $since up to, not including, $until, for a candidate's alert:
+     * not from a company they blocked, not one they applied to, and not one of $except.
+     * Back-to-back windows share no job and miss none.
+     *
+     * @param  list<int>  $except
+     * @return Builder<Job>
+     */
+    public function newFor(User $candidate, JobFilters $filters, CarbonInterface $since, CarbonInterface $until, array $except = []): Builder
+    {
+        return $this->query($filters)
+            ->where('jobs.published_at', '>=', $since)
+            ->where('jobs.published_at', '<', $until)
+            ->whereNotIn('jobs.company_id', DB::table('candidate_blocked_companies')->where('user_id', $candidate->id)->select('company_id'))
+            ->whereNotIn('jobs.id', DB::table('applications')->where('user_id', $candidate->id)->select('job_id'))
+            ->whereNotIn('jobs.id', $except)
+            ->with(self::CARD_RELATIONS);
+    }
+
+    /**
+     * How many live jobs each search finds, all in one query.
+     *
+     * @param  array<int, JobFilters>  $searches
+     * @return array<int, int>
+     */
+    public function counts(array $searches): array
+    {
+        if ($searches === []) {
+            return [];
+        }
+
+        $query = DB::query();
+        foreach ($searches as $key => $filters) {
+            $count = $this->query($filters)->toBase()
+                ->cloneWithout(['columns', 'orders'])->cloneWithoutBindings(['select', 'order'])
+                ->selectRaw('count(*)');
+            $query->selectSub($count, 'search_'.$key);
+        }
+        $row = (array) $query->first();
+
+        return array_map(fn (int $key) => (int) $row['search_'.$key], array_combine(array_keys($searches), array_keys($searches)));
     }
 
     /** @return Builder<Job> */

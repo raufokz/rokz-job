@@ -48,6 +48,15 @@ return [
         'per_day' => 100,
     ],
 
+    'alerts' => [
+        'max_per_candidate' => 10,
+        // New jobs listed per alert in one email; the rest are behind a link.
+        'jobs_per_alert' => 10,
+        // Emails go out in the morning, and "today" and "Monday" are counted, in this timezone.
+        'timezone' => 'Asia/Karachi',
+        'send_at' => '08:00',
+    ],
+
     'cvs' => [
         'disk' => env('ROKZ_CV_DISK', 'cvs-local'),
         'max_kb' => 5120,

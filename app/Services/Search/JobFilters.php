@@ -73,6 +73,20 @@ final readonly class JobFilters
         ], fn ($v) => $v !== null && $v !== '');
     }
 
+    /** Only what a job alert can repeat (it always looks at new jobs, so no date). */
+    public function forAlert(): self
+    {
+        return new self(
+            q: $this->q,
+            city: $this->city,
+            category: $this->category,
+            type: $this->type,
+            mode: $this->mode === RemoteType::REMOTE ? $this->mode : null,
+            level: $this->level,
+            salaryMin: $this->salaryMin,
+        );
+    }
+
     public function isEmpty(): bool
     {
         return $this->toQuery() === [];

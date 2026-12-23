@@ -43,6 +43,13 @@
 
             <x-ui.request-error />
 
+            @if($alertUrl)
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-primary-wash rounded-cards">
+                    <p class="text-base text-ink">{{ __('Get new jobs for this search by email.') }}</p>
+                    <x-ui.button :href="$alertUrl" variant="outline" size="sm" class="shrink-0">{{ __('Email me jobs like this') }}</x-ui.button>
+                </div>
+            @endif
+
             @if($throttled)
                 <x-ui.alert type="warning" :title="__('Too many searches')">
                     {{ __('Wait a minute, then change a filter again.') }}

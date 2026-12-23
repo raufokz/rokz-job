@@ -156,6 +156,18 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Application::class);
     }
 
+    /** @return HasMany<JobAlert, $this> */
+    public function jobAlerts(): HasMany
+    {
+        return $this->hasMany(JobAlert::class);
+    }
+
+    /** @return HasMany<NotificationPreference, $this> */
+    public function notificationPreferences(): HasMany
+    {
+        return $this->hasMany(NotificationPreference::class);
+    }
+
     public function savedJobs(): HasMany
     {
         return $this->hasMany(SavedJob::class);

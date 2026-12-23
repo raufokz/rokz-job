@@ -142,8 +142,17 @@ class JobsIndex extends Component
             'jobs' => $jobs,
             'chips' => $this->chips($filters, $taxonomies),
             'heading' => $this->heading($filters, $taxonomies),
+            'alertUrl' => $this->alertUrl($filters),
             ...$taxonomies,
         ])->layout('layouts.public', ['seo' => $seo]);
+    }
+
+    /** Opens the alert form with this search filled in. Guests sign in first and then land there. */
+    private function alertUrl(JobFilters $filters): ?string
+    {
+        $offer = ! $filters->forAlert()->isEmpty() && (auth()->guest() || auth()->user()->isCandidate());
+
+        return $offer ? route('candidate.alerts', $filters->toQuery()) : null;
     }
 
     private function refreshResults(): void
