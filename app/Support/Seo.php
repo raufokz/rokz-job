@@ -27,6 +27,19 @@ final class Seo
         return $this;
     }
 
+    /** @param  list<array{q: string, a: string}>  $faqs  the same questions and answers the page shows */
+    public function withFaqs(array $faqs): self
+    {
+        return $this->withSchema([
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn (array $faq) => [
+                '@type' => 'Question',
+                'name' => $faq['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']],
+            ], $faqs),
+        ]);
+    }
+
     public function noindex(): self
     {
         $this->index = false;

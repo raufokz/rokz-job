@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\DownloadResumeController;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CompanyController;
+use App\Http\Controllers\Public\CvPagesController;
 use App\Http\Controllers\Public\ForEmployersController;
 use App\Http\Controllers\Public\GovernmentJobsController;
 use App\Http\Controllers\Public\HomeController;
@@ -80,7 +81,9 @@ Route::get('/jobs/{slug}/apply', function (Request $request, string $slug) {
 })->middleware('auth')->where('slug', '[a-z0-9-]+')->name('jobs.apply');
 Route::get('/jobs/{slug}', JobShowController::class)->where('slug', '[a-z0-9-]+')->name('jobs.show');
 
-Route::redirect('/cv-builder', '/candidate/cv/new')->name('cv.builder');
+Route::get('/cv-builder', [CvPagesController::class, 'builder'])->name('cv.builder');
+Route::get('/cv-templates', [CvPagesController::class, 'templates'])->name('cv.templates');
+Route::get('/ats-resume-checker', [CvPagesController::class, 'checker'])->name('cv.checker');
 
 /*
 |--------------------------------------------------------------------------

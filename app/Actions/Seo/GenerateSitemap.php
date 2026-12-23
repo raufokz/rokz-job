@@ -37,7 +37,9 @@ class GenerateSitemap
             $sitemap->add(Url::create(route($name))->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));
         }
 
-        $sitemap->add(Url::create(route('for-employers'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
+        foreach (['cv.builder', 'cv.templates', 'cv.checker', 'for-employers'] as $name) {
+            $sitemap->add(Url::create(route($name))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
+        }
 
         if ($this->landing->governmentJobCount() >= $this->landing->minJobs()) {
             $sitemap->add(Url::create(route('government-jobs'))->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY));

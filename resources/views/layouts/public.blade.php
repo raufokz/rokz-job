@@ -50,6 +50,7 @@
         $nav = array_values(array_filter([
             ['route' => 'jobs.index', 'match' => 'jobs.*', 'label' => __('Jobs')],
             ['route' => 'companies.index', 'match' => 'companies.*', 'label' => __('Companies')],
+            ['route' => 'cv.builder', 'match' => 'cv.*', 'label' => __('CV maker')],
         ], fn (array $link) => Route::has($link['route'])));
     @endphp
 
@@ -96,7 +97,7 @@
     </main>
 
     <footer class="bg-canvas border-t border-line">
-        <div class="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3 text-base">
+        <div class="max-w-6xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 text-base">
             <div>
                 <p class="font-bold text-ink">ROKZ</p>
                 <p class="text-slate mt-2">{{ __('Free for candidates. Find a job, apply, and track every application.') }}</p>
@@ -111,6 +112,14 @@
                     @if(Route::has('companies.index'))
                         <li><a href="{{ route('companies.index') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Companies') }}</a></li>
                     @endif
+                </ul>
+            </nav>
+            <nav aria-label="{{ __('Your CV') }}">
+                <p class="font-semibold text-ink">{{ __('Your CV') }}</p>
+                <ul class="mt-2 space-y-1">
+                    <li><a href="{{ route('cv.builder') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('Free CV maker') }}</a></li>
+                    <li><a href="{{ route('cv.templates') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('CV templates') }}</a></li>
+                    <li><a href="{{ route('cv.checker') }}" class="inline-flex items-center min-h-11 text-slate hover:text-ink underline-offset-4 hover:underline">{{ __('ATS resume checker') }}</a></li>
                 </ul>
             </nav>
             <nav aria-label="{{ __('For employers') }}">

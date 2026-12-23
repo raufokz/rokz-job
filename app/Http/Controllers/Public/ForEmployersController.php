@@ -38,14 +38,7 @@ class ForEmployersController extends Controller
             title: __('Post jobs free and hire in Pakistan'),
             description: __('Post a job for free on ROKZ. Create a company page, publish jobs that show in Google job search, and reach candidates across Pakistan.'),
             canonical: route('for-employers'),
-        ))->withSchema([
-            '@type' => 'FAQPage',
-            'mainEntity' => array_map(fn (array $f) => [
-                '@type' => 'Question',
-                'name' => $f['q'],
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
-            ], $faqs),
-        ]);
+        ))->withFaqs($faqs);
 
         return view('public.for-employers', ['seo' => $seo, 'faqs' => $faqs]);
     }
