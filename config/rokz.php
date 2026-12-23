@@ -54,6 +54,8 @@ return [
         'max_per_candidate' => 10,
         // Signed download links and the storage URLs behind them live this long.
         'url_minutes' => 5,
+        // The design tokens ink, slate, line and primary-dark: a PDF cannot read the stylesheet.
+        'pdf_colors' => ['text' => '#0B1220', 'soft' => '#475569', 'line' => '#E2E8F0', 'accent' => '#1747C4'],
     ],
 
     'companies' => [

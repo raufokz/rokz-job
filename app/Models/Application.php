@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property ApplicationStatus $status
  * @property bool $is_viewed_by_employer
+ * @property int|null $resume_id
+ * @property string|null $resume_file_path
  */
 #[ScopedBy([CompanyScope::class])]
 class Application extends Model

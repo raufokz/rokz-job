@@ -8,6 +8,8 @@ use App\Models\Application;
 use App\Models\Job;
 use App\Models\Resume;
 use App\Models\Scopes\CompanyScope;
+use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -42,7 +44,7 @@ class ApplyToJob extends Component
 
         if ($user?->isCandidate()) {
             $this->openSheet = request()->boolean('apply');
-            $this->resume_id = $user->resumes()->whereNotNull('file_path')->orderByDesc('is_default')->latest()->value('id');
+            $this->resume_id = $this->sendable($user)->first()?->id;
 
             $profile = $user->candidateProfile;
             // Only when it means the same money as the job's.
@@ -50,6 +52,17 @@ class ApplyToJob extends Component
                 $this->expected_salary = (string) (int) $profile->expected_salary;
             }
         }
+    }
+
+    /**
+     * Finished CVs, the default first.
+     *
+     * @return Collection<int, Resume>
+     */
+    private function sendable(User $candidate): Collection
+    {
+        return $candidate->resumes()->orderByDesc('is_default')->latest()->get()
+            ->filter(fn (Resume $resume) => $resume->isReady())->values();
     }
 
     protected function resumeUploaded(Resume $resume): void
@@ -94,7 +107,7 @@ class ApplyToJob extends Component
             'application' => $application,
             'verified' => $candidate?->hasVerifiedEmail() ?? false,
             'problem' => $candidate !== null && $application === null ? $submit->problem($candidate, $job) : null,
-            'resumes' => $candidate?->resumes()->whereNotNull('file_path')->orderByDesc('is_default')->latest()->get(['id', 'title', 'is_default']) ?? collect(),
+            'resumes' => $candidate === null ? collect() : $this->sendable($candidate),
         ]);
     }
 }

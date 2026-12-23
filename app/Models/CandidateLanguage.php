@@ -6,7 +6,11 @@ use App\Enums\LanguageLevel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A candidate profile section entry. user_id and sort_order are set by the Actions only. */
+/**
+ * A candidate profile section entry. user_id and sort_order are set by the Actions only.
+ *
+ * @property LanguageLevel $level
+ */
 class CandidateLanguage extends Model
 {
     protected $table = 'candidate_languages';

@@ -4,8 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
-/** A candidate profile section entry. user_id and sort_order are set by the Actions only. */
+/**
+ * A candidate profile section entry. user_id and sort_order are set by the Actions only.
+ *
+ * @property Carbon|null $start_date
+ * @property Carbon|null $end_date
+ */
 class CandidateExperience extends Model
 {
     protected $table = 'candidate_experiences';

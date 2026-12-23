@@ -60,6 +60,7 @@
                         <div class="space-y-3">
                             <p class="text-base text-slate">{{ __('Add a CV first. It is saved under My CVs for your next application.') }}</p>
                             @include('livewire.candidate.partials.cv-upload')
+                            <p class="text-base text-slate">{{ __('No CV yet?') }} <a href="{{ route('candidate.resumes.create') }}" class="inline-flex items-center min-h-11 text-primary-dark underline">{{ __('Build one free, then come back to apply') }}</a></p>
                         </div>
                     @else
                         <fieldset class="space-y-2" @error('resume_id') aria-describedby="resume_id-error" @enderror>

@@ -4,8 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
-/** A candidate profile section entry. user_id and sort_order are set by the Actions only. */
+/**
+ * A candidate profile section entry. user_id and sort_order are set by the Actions only.
+ *
+ * @property Carbon|null $issued_on
+ */
 class CandidateCertification extends Model
 {
     protected $table = 'candidate_certifications';

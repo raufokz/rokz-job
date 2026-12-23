@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 /** Stores an uploaded CV on the private disk. A candidate's first CV becomes the default. */
 class UploadResume
@@ -23,7 +22,7 @@ class UploadResume
         Gate::forUser($candidate)->authorize('create', Resume::class);
         Validator::make(['file' => $file], ['file' => ['required', new CvFile]], ['required' => __('Choose a CV to upload.')])->validate();
         /** @var UploadedFile $file */
-        $this->ensureRoom($candidate);
+        ResumeAllowance::ensureRoom($candidate, 'file');
 
         $disk = Storage::disk((string) config('rokz.cvs.disk'));
         $name = $file->getClientOriginalName();
@@ -44,7 +43,7 @@ class UploadResume
             $resume = DB::transaction(function () use ($candidate, $file, $name, $path) {
                 // One upload at a time per candidate, so the limit and the default hold.
                 User::query()->whereKey($candidate->id)->lockForUpdate()->first();
-                $this->ensureRoom($candidate);
+                ResumeAllowance::ensureRoom($candidate, 'file');
 
                 $resume = new Resume(['title' => $this->title($name)]);
                 $resume->forceFill([
@@ -68,15 +67,6 @@ class UploadResume
         ProfileCompletion::store($candidate);
 
         return $resume;
-    }
-
-    private function ensureRoom(User $candidate): void
-    {
-        $max = (int) config('rokz.cvs.max_per_candidate');
-
-        if ($candidate->resumes()->count() >= $max) {
-            throw ValidationException::withMessages(['file' => __('You can keep up to :max CVs. Delete one to upload another.', ['max' => $max])]);
-        }
     }
 
     private function title(string $fileName): string

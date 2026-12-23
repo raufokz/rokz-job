@@ -8,14 +8,19 @@
             $deleting->applications_count,
             ['title' => $deleting->title],
         ),
-        default => __('Delete ":title"? The file is erased and cannot be recovered.', ['title' => $deleting->title]),
+        default => __('Delete ":title"? It is erased and cannot be recovered.', ['title' => $deleting->title]),
     };
 @endphp
 
 <div class="space-y-6">
-    <div>
-        <h1 class="text-2xl font-bold text-ink">{{ __('My CVs') }}</h1>
-        <p class="text-base text-slate mt-1">{{ __('Never public. A company can open a CV only after you send it with an application.') }}</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-ink">{{ __('My CVs') }}</h1>
+            <p class="text-base text-slate mt-1">{{ __('Never public. A company can open a CV only after you send it with an application.') }}</p>
+        </div>
+        @unless($full)
+            <x-ui.button :href="route('candidate.resumes.create')" class="w-full sm:w-auto shrink-0">{{ __('Build a CV') }}</x-ui.button>
+        @endunless
     </div>
 
     @if($status)
@@ -25,7 +30,7 @@
     <x-ui.request-error />
 
     @if($full)
-        <x-ui.alert type="info">{{ __('You have :max CVs, the most you can keep. Delete one to upload another.', ['max' => $max]) }}</x-ui.alert>
+        <x-ui.alert type="info">{{ __('You have :max CVs, the most you can keep. Delete one to add another.', ['max' => $max]) }}</x-ui.alert>
     @else
         @include('livewire.candidate.partials.cv-upload')
     @endif
@@ -38,24 +43,38 @@
         @if($resumes->isEmpty())
             <x-ui.empty-state
                 :title="__('No CVs yet')"
-                :description="__('Upload one to have it ready when you apply for a job.')"
+                :description="__('Build one here for free, or upload your own, to have it ready when you apply.')"
                 icon="document"
             >
-                <x-ui.button x-on:click="document.getElementById('cv-file').click()">{{ __('Choose a file') }}</x-ui.button>
+                <x-ui.button :href="route('candidate.resumes.create')">{{ __('Build a CV') }}</x-ui.button>
             </x-ui.empty-state>
         @else
             <ul class="space-y-4" role="list">
                 @foreach($resumes as $resume)
+                    @php
+                        $built = $resume->type === \App\Enums\ResumeType::BUILT;
+                        $ready = $resume->isReady();
+                    @endphp
                     <li wire:key="cv-{{ $resume->id }}">
                         <x-ui.card>
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <h2 class="min-w-0 text-lg font-semibold text-ink break-words">{{ $resume->title }}</h2>
-                                @if($resume->is_default)
-                                    <x-ui.badge variant="primary" size="sm">{{ __('Default') }}</x-ui.badge>
-                                @endif
+                                <span class="flex flex-wrap gap-2">
+                                    @if($ready && $resume->ats_score !== null)
+                                        <x-ui.badge :variant="$resume->ats_score >= 80 ? 'success' : 'neutral'" size="sm">{{ __('ATS score :score', ['score' => $resume->ats_score]) }}</x-ui.badge>
+                                    @endif
+                                    @if($built && ! $ready)
+                                        <x-ui.badge variant="warn" size="sm">{{ __('Not finished') }}</x-ui.badge>
+                                    @endif
+                                    @if($resume->is_default)
+                                        <x-ui.badge variant="primary" size="sm">{{ __('Default') }}</x-ui.badge>
+                                    @endif
+                                </span>
                             </div>
                             <p class="mt-1 text-sm text-slate">
-                                @if($resume->file_path)
+                                @if($built)
+                                    {{ __('Built on ROKZ') }} · {{ $resume->template_key->label() }} ·
+                                @elseif($resume->file_path)
                                     {{ strtoupper(pathinfo($resume->file_path, PATHINFO_EXTENSION)) }} · {{ Number::fileSize((int) $resume->file_size) }} ·
                                 @endif
                                 {{ __('Added :time', ['time' => $resume->created_at->diffForHumans()]) }}
@@ -65,7 +84,10 @@
                             </p>
 
                             <div class="mt-4 flex flex-wrap gap-2">
-                                @if($resume->file_path)
+                                @if($built)
+                                    <x-ui.button size="sm" variant="outline" :href="route('candidate.resumes.edit', $resume->id)" aria-label="{{ __('Edit :title', ['title' => $resume->title]) }}">{{ $ready ? __('Edit') : __('Finish it') }}</x-ui.button>
+                                @endif
+                                @if($ready)
                                     <x-ui.button size="sm" variant="outline" wire:click="download({{ $resume->id }})" aria-label="{{ __('Download :title', ['title' => $resume->title]) }}">{{ __('Download') }}</x-ui.button>
                                 @endif
                                 @unless($resume->is_default)

@@ -3,8 +3,10 @@
 namespace App\Actions\Application;
 
 use App\Actions\Candidate\BlockCompany;
+use App\Actions\Resume\RenderResumePdf;
 use App\Enums\ApplicationStatus;
 use App\Enums\ApplyMethod;
+use App\Enums\ResumeType;
 use App\Models\Application;
 use App\Models\ApplicationStatusHistory;
 use App\Models\Job;
@@ -17,7 +19,9 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -26,15 +30,20 @@ class SubmitApplication
 {
     public const MAX_LETTER = 3000;
 
-    public function __construct(private BlockCompany $blocks) {}
+    public function __construct(private BlockCompany $blocks, private RenderResumePdf $render) {}
 
     /** @return array<string, mixed> */
     public static function rules(User $candidate): array
     {
         return [
-            // Only a CV with a file behind it: the employer has to be able to open it.
-            'resume_id' => ['required', 'integer', Rule::exists('resumes', 'id')
-                ->where('user_id', $candidate->id)->whereNull('deleted_at')->whereNotNull('file_path')],
+            'resume_id' => ['bail', 'required', 'integer', Rule::exists('resumes', 'id')
+                ->where('user_id', $candidate->id)->whereNull('deleted_at'),
+                // Only a finished CV: the employer has to be able to open it.
+                function (string $attribute, mixed $value, \Closure $fail) use ($candidate): void {
+                    if (! $candidate->resumes()->find($value)?->isReady()) {
+                        $fail(__('Choose the CV to send.'));
+                    }
+                }],
             'cover_letter_text' => ['nullable', 'string', 'max:'.self::MAX_LETTER],
             'expected_salary' => ['nullable', 'integer', 'min:0', 'max:100000000'],
         ];
@@ -82,9 +91,10 @@ class SubmitApplication
         }
 
         $this->ensureWithinLimits($candidate);
+        $sentCopy = null;
 
         try {
-            $application = DB::transaction(function () use ($candidate, $job, $data) {
+            $application = DB::transaction(function () use ($candidate, $job, $data, &$sentCopy) {
                 // Same lock as the CV actions, so the chosen CV cannot be deleted halfway.
                 User::query()->whereKey($candidate->id)->lockForUpdate()->first();
                 $data = Validator::make($data, self::rules($candidate), self::messages())->validate();
@@ -114,10 +124,21 @@ class SubmitApplication
 
                 Job::query()->withoutGlobalScope(CompanyScope::class)->whereKey($job->id)->toBase()->increment('applications_count');
 
+                $sentCopy = $this->copyBuiltCv($candidate, (int) $data['resume_id']);
+                if ($sentCopy !== null) {
+                    $application->forceFill(['resume_file_path' => $sentCopy])->save();
+                }
+
                 return $application;
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['apply' => __('You have already applied for this job.')]);
+        } catch (\Throwable $e) {
+            if ($sentCopy !== null) {
+                Storage::disk((string) config('rokz.cvs.disk'))->delete($sentCopy);
+            }
+
+            throw $e;
         }
 
         // Counted only once accepted, so a refused submit costs no attempt.
@@ -131,6 +152,20 @@ class SubmitApplication
         );
 
         return $application;
+    }
+
+    /** A built CV can still be edited, so the application keeps its own PDF. An uploaded one never changes. */
+    private function copyBuiltCv(User $candidate, int $resumeId): ?string
+    {
+        $resume = $candidate->resumes()->findOrFail($resumeId);
+        if ($resume->type !== ResumeType::BUILT) {
+            return null;
+        }
+
+        $copy = $candidate->id.'/sent/'.Str::uuid().'.pdf';
+        Storage::disk((string) config('rokz.cvs.disk'))->copy($this->render->handle($resume), $copy);
+
+        return $copy;
     }
 
     private function ensureWithinLimits(User $candidate): void

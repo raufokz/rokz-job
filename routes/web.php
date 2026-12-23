@@ -24,6 +24,7 @@ use App\Livewire\Candidate\ApplicationDetail;
 use App\Livewire\Candidate\Applications;
 use App\Livewire\Candidate\Dashboard as CandidateDashboard;
 use App\Livewire\Candidate\ProfileEditor;
+use App\Livewire\Candidate\ResumeBuilder;
 use App\Livewire\Candidate\Resumes;
 use App\Livewire\Candidate\SavedJobs;
 use App\Livewire\Employer\ApplicantDetail;
@@ -79,8 +80,7 @@ Route::get('/jobs/{slug}/apply', function (Request $request, string $slug) {
 })->middleware('auth')->where('slug', '[a-z0-9-]+')->name('jobs.apply');
 Route::get('/jobs/{slug}', JobShowController::class)->where('slug', '[a-z0-9-]+')->name('jobs.show');
 
-// Phase 4 builds the CV builder; until then it opens the candidate dashboard.
-Route::redirect('/cv-builder', '/candidate/dashboard')->name('cv.builder');
+Route::redirect('/cv-builder', '/candidate/cv/new')->name('cv.builder');
 
 /*
 |--------------------------------------------------------------------------
@@ -140,6 +140,8 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
 
         Route::get('/profile', ProfileEditor::class)->name('profile');
         Route::get('/cv', Resumes::class)->name('resumes');
+        Route::get('/cv/new', ResumeBuilder::class)->name('resumes.create');
+        Route::get('/cv/{resume}/edit', ResumeBuilder::class)->whereNumber('resume')->name('resumes.edit');
         Route::get('/applications', Applications::class)->name('applications');
         Route::get('/applications/{application}', ApplicationDetail::class)->whereNumber('application')->name('applications.show');
         Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');

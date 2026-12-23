@@ -156,7 +156,7 @@ it('opens the CV through the signed link, unless the candidate blocked the compa
 
     Livewire::actingAs($this->owner)->test(ApplicantDetail::class, ['application' => $application->id])
         ->assertSee('Open the CV')->call('download')
-        ->assertRedirectContains('/cv/'.$application->resume_id.'/download?expires=');
+        ->assertRedirectContains('/cv/'.$application->resume_id.'/download?application='.$application->id.'&expires=');
 
     DB::table('candidate_blocked_companies')->insert(['user_id' => $this->candidate->id, 'company_id' => $this->company->id, 'created_at' => now()]);
     Livewire::actingAs($this->owner)->test(ApplicantDetail::class, ['application' => $application->id])

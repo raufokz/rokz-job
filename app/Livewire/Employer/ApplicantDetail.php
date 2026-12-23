@@ -45,10 +45,11 @@ class ApplicantDetail extends Component
 
     public function download(DownloadResume $download): void
     {
-        $resume = $this->application()->resume;
+        $application = $this->application();
+        $resume = $application->resume;
         abort_if($resume === null, 404);
 
-        $this->redirect($download->link($resume, auth()->user()));
+        $this->redirect($download->link($resume, auth()->user(), $application));
     }
 
     public function move(ChangeApplicationStatus $change): void

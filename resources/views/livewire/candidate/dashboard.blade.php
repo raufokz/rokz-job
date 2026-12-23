@@ -4,7 +4,7 @@
             <h1 class="text-2xl font-bold text-ink">{{ __('Welcome, :name', ['name' => $user->name]) }}</h1>
             <p class="text-base text-slate mt-1">{{ __('Your CVs, applications and saved jobs in one place.') }}</p>
         </div>
-        <x-ui.button :href="route('cv.builder')">{{ __('Build a CV') }}</x-ui.button>
+        <x-ui.button :href="route('candidate.resumes.create')">{{ __('Build a CV') }}</x-ui.button>
     </div>
 
     @if($completion && $completion->percent() < 100)
@@ -56,7 +56,7 @@
 
         <x-ui.card :title="__('Free ATS CV builder')">
             <p class="text-base text-slate">{{ __('Build a CV that applicant tracking systems can read, then apply with it in two taps.') }}</p>
-            <x-ui.button :href="route('cv.builder')" variant="outline" class="w-full mt-4">{{ __('Open the CV builder') }}</x-ui.button>
+            <x-ui.button :href="route('candidate.resumes.create')" variant="outline" class="w-full mt-4">{{ __('Open the CV builder') }}</x-ui.button>
         </x-ui.card>
     </div>
 </div>
