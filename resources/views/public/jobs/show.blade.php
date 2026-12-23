@@ -83,13 +83,13 @@
                             @if($job->published_at)
                                 <div class="flex justify-between gap-4">
                                     <dt class="text-slate">{{ __('Posted') }}</dt>
-                                    <dd class="text-ink"><time datetime="{{ $job->published_at->toIso8601String() }}">{{ $job->published_at->toFormattedDateString() }}</time></dd>
+                                    <dd class="text-ink"><time datetime="{{ $job->published_at->toIso8601String() }}">{{ (auth()->user()?->localTime($job->published_at) ?? $job->published_at)->toFormattedDateString() }}</time></dd>
                                 </div>
                             @endif
                             @if($state === 'live' && $job->expires_at)
                                 <div class="flex justify-between gap-4">
                                     <dt class="text-slate">{{ $job->company->is_government ? __('Last date') : __('Open until') }}</dt>
-                                    <dd class="text-ink"><time datetime="{{ $job->expires_at->toIso8601String() }}">{{ $job->expires_at->toFormattedDateString() }}</time></dd>
+                                    <dd class="text-ink"><time datetime="{{ $job->expires_at->toIso8601String() }}">{{ (auth()->user()?->localTime($job->expires_at) ?? $job->expires_at)->toFormattedDateString() }}</time></dd>
                                 </div>
                             @endif
                         </dl>

@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Actions\Alert\SetJobAlertEmails;
+use App\Actions\Account\SetEmailPreference;
+use App\Enums\EmailPreference;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Seo;
@@ -20,9 +21,9 @@ class UnsubscribeJobAlertsController extends Controller
         return $this->page(done: false);
     }
 
-    public function store(User $user, SetJobAlertEmails $emails): View
+    public function store(User $user, SetEmailPreference $emails): View
     {
-        $emails->handle($user, false);
+        $emails->handle($user, EmailPreference::JOB_ALERTS, false);
 
         return $this->page(done: true);
     }

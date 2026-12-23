@@ -1,9 +1,10 @@
 <?php
 
+use App\Actions\Account\SetEmailPreference;
 use App\Actions\Alert\SaveJobAlert;
 use App\Actions\Alert\SendDueJobAlerts;
-use App\Actions\Alert\SetJobAlertEmails;
 use App\Enums\AlertFrequency;
+use App\Enums\EmailPreference;
 use App\Enums\RemoteType;
 use App\Livewire\Auth\Login;
 use App\Livewire\Candidate\JobAlerts;
@@ -236,7 +237,7 @@ it('sends nothing to someone who cannot or does not want to be emailed', functio
 })->with([
     'paused' => [fn (User $u, JobAlert $a) => $a->update(['is_active' => false])],
     'unverified' => [fn (User $u) => $u->forceFill(['email_verified_at' => null])->save()],
-    'unsubscribed' => [fn (User $u) => app(SetJobAlertEmails::class)->handle($u, false)],
+    'unsubscribed' => [fn (User $u) => app(SetEmailPreference::class)->handle($u, EmailPreference::JOB_ALERTS, false)],
     'bounced' => [fn (User $u) => DB::table('email_suppressions')->insert(['email' => $u->email, 'reason' => 'bounce'])],
     'deleted' => [fn (User $u) => $u->delete()],
 ]);
@@ -256,22 +257,22 @@ it('unsubscribes from the link without a login, and only by POST', function () {
     $url = URL::signedRoute('unsubscribe.job-alerts', ['user' => $this->sana->id]);
 
     $this->get($url)->assertOk()->assertSee('Stop job alert emails?')->assertHeader('X-Robots-Tag');
-    expect(SetJobAlertEmails::enabled($this->sana))->toBeTrue();
+    expect($this->sana->wantsEmail(EmailPreference::JOB_ALERTS))->toBeTrue();
 
     $this->post($url, ['List-Unsubscribe' => 'One-Click'])->assertOk()->assertSee('Job alert emails are off');
     $this->post($url)->assertOk();
-    expect(SetJobAlertEmails::enabled($this->sana))->toBeFalse()
+    expect($this->sana->wantsEmail(EmailPreference::JOB_ALERTS))->toBeFalse()
         ->and($this->sana->notificationPreferences()->count())->toBe(1)
         ->and($this->sana->jobAlerts()->sole()->is_active)->toBeTrue();
 
     $other = User::factory()->candidate()->create();
     $this->post(route('unsubscribe.job-alerts', $other->id))->assertForbidden();
     $this->post(str_replace("/{$this->sana->id}?", "/{$other->id}?", $url))->assertForbidden();
-    expect(SetJobAlertEmails::enabled($other))->toBeTrue();
+    expect($other->wantsEmail(EmailPreference::JOB_ALERTS))->toBeTrue();
 
     Livewire::actingAs($this->sana)->test(JobAlerts::class)->assertSee('Job alert emails are off')
         ->call('turnOnEmails')->assertDontSee('You unsubscribed');
-    expect(SetJobAlertEmails::enabled($this->sana))->toBeTrue();
+    expect($this->sana->wantsEmail(EmailPreference::JOB_ALERTS))->toBeTrue();
 });
 
 it('sends an email with one-click unsubscribe where a job title cannot plant a link', function () {
@@ -290,7 +291,7 @@ it('sends an email with one-click unsubscribe where a job title cannot plant a l
     $headers = Mail::mailer('array')->getSymfonyTransport()->messages()->sole()->getOriginalMessage()->getHeaders();
     expect($headers->get('List-Unsubscribe-Post')->getBodyAsString())->toBe('List-Unsubscribe=One-Click');
     $this->post(trim($headers->get('List-Unsubscribe')->getBody(), '<>'))->assertOk();
-    expect(SetJobAlertEmails::enabled($this->sana))->toBeFalse();
+    expect($this->sana->wantsEmail(EmailPreference::JOB_ALERTS))->toBeFalse();
 });
 
 it('keeps employer text from planting a link in the other emails too', function () {

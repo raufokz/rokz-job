@@ -87,6 +87,11 @@
                             <p class="font-semibold text-ink truncate">{{ $user->name }}</p>
                             <p class="text-sm text-slate truncate">{{ $user->email }}</p>
                         </div>
+                        @if($portal)
+                            <a href="{{ route($user->isCandidate() ? 'candidate.settings' : 'employer.settings') }}" @if(request()->routeIs('*.settings')) aria-current="page" @endif class="flex items-center min-h-11 px-4 py-2 text-base font-medium text-ink hover:bg-wash">
+                                {{ __('Settings') }}
+                            </a>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="w-full text-left min-h-11 px-4 py-2 text-base font-medium text-danger hover:bg-wash">

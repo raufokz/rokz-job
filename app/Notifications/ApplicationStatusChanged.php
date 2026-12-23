@@ -3,7 +3,9 @@
 namespace App\Notifications;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\EmailPreference;
 use App\Models\Application;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -21,9 +23,9 @@ class ApplicationStatusChanged extends Notification implements ShouldQueue
     public function __construct(public Application $application, public ApplicationStatus $status) {}
 
     /** @return list<string> */
-    public function via(object $notifiable): array
+    public function via(User $notifiable): array
     {
-        return ['mail'];
+        return $notifiable->wantsEmail(EmailPreference::APPLICATION_UPDATES) ? ['mail'] : [];
     }
 
     public function toMail(object $notifiable): MailMessage

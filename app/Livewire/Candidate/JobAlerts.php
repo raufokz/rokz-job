@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Candidate;
 
+use App\Actions\Account\SetEmailPreference;
 use App\Actions\Alert\ManageJobAlert;
 use App\Actions\Alert\SaveJobAlert;
-use App\Actions\Alert\SetJobAlertEmails;
 use App\Enums\AlertFrequency;
+use App\Enums\EmailPreference;
 use App\Enums\RemoteType;
 use App\Models\City;
 use App\Models\ExperienceLevel;
@@ -166,9 +167,9 @@ class JobAlerts extends Component
         }
     }
 
-    public function turnOnEmails(SetJobAlertEmails $emails): void
+    public function turnOnEmails(SetEmailPreference $emails): void
     {
-        $emails->handle(auth()->user(), true);
+        $emails->handle(auth()->user(), EmailPreference::JOB_ALERTS, true);
         $this->status = __('Job alert emails are on again.');
     }
 
@@ -182,7 +183,7 @@ class JobAlerts extends Component
             'alerts' => $alerts,
             'counts' => $search->counts($alerts->mapWithKeys(fn (JobAlert $alert) => [$alert->id => $alert->filters()])->all()),
             'full' => $alerts->count() >= SaveJobAlert::max(),
-            'emailsOn' => SetJobAlertEmails::enabled($user),
+            'emailsOn' => $user->wantsEmail(EmailPreference::JOB_ALERTS),
             'verified' => $user->hasVerifiedEmail(),
             'deletingName' => $alerts->firstWhere('id', $this->deleting)?->name,
             'categories' => $this->open ? JobCategory::query()->whereNull('parent_id')->orderBy('sort_order')->orderBy('name')->pluck('name', 'id') : collect(),

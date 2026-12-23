@@ -2,11 +2,11 @@
 
 namespace App\Actions\Alert;
 
+use App\Enums\EmailPreference;
 use App\Enums\UserStatus;
 use App\Enums\UserType;
 use App\Jobs\SendJobAlertDigest;
 use App\Models\JobAlert;
-use App\Models\NotificationPreference;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -54,6 +54,6 @@ class SendDueJobAlerts
             ->whereNotNull('email_verified_at')
             ->whereNotIn('email', DB::table('email_suppressions')->select('email'))
             ->whereDoesntHave('notificationPreferences', fn (Builder $q) => $q
-                ->where(['channel' => 'email', 'type' => NotificationPreference::JOB_ALERTS, 'is_enabled' => false]));
+                ->where(['channel' => 'email', 'type' => EmailPreference::JOB_ALERTS->value, 'is_enabled' => false]));
     }
 }

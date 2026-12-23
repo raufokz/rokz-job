@@ -19,6 +19,8 @@ $expectations = [
     '/candidate/applications' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
     '/candidate/saved-jobs' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
     '/candidate/alerts' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
+    '/candidate/settings' => ['guest' => 'login', 'candidate' => 'ok', 'employer' => 'home', 'moderator' => 'home'],
+    '/employer/settings' => ['guest' => 'login', 'candidate' => 'home', 'employer' => 'ok', 'moderator' => 'home'],
     '/employer/dashboard' => ['guest' => 'login', 'candidate' => 'home', 'employer' => 'ok', 'moderator' => 'home'],
     '/employer/jobs' => ['guest' => 'login', 'candidate' => 'home', 'employer' => 'ok', 'moderator' => 'home'],
     '/employer/jobs/create' => ['guest' => 'login', 'candidate' => 'home', 'employer' => 'ok', 'moderator' => 'home'],

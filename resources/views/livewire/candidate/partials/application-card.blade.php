@@ -5,5 +5,5 @@
         <x-ui.badge size="sm" :variant="$application->status->badge()">{{ $application->status->label() }}</x-ui.badge>
     </span>
     <span class="block mt-1 text-sm text-slate">{{ $application->company?->name }}</span>
-    <span class="block mt-1 text-sm text-slate">{{ __('Applied :date', ['date' => $application->applied_at->toFormattedDateString()]) }}</span>
+    <span class="block mt-1 text-sm text-slate">{{ __('Applied :date', ['date' => auth()->user()->localTime($application->applied_at)->toFormattedDateString()]) }}</span>
 </a>

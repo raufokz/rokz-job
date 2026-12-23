@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\EmailPreference;
 use App\Enums\UserStatus;
 use App\Enums\UserType;
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
+use Carbon\CarbonInterface;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -26,9 +28,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
+    /** Same as the column's default, so a user created in this request has it too. */
+    protected $attributes = ['timezone' => 'Asia/Karachi'];
+
     /**
      * The attributes that are mass assignable.
-     * Note: user_type and status are explicitly excluded from $fillable per security rules.
+     * Note: user_type, status and pending_email are explicitly excluded from $fillable per security rules.
      *
      * @var list<string>
      */
@@ -160,6 +165,19 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function jobAlerts(): HasMany
     {
         return $this->hasMany(JobAlert::class);
+    }
+
+    /** Emails are on unless the user turned that kind off. */
+    public function wantsEmail(EmailPreference $type): bool
+    {
+        return ! $this->notificationPreferences()
+            ->where(['channel' => 'email', 'type' => $type->value, 'is_enabled' => false])->exists();
+    }
+
+    /** A stored (UTC) time as this user's clock shows it. */
+    public function localTime(CarbonInterface $time): CarbonInterface
+    {
+        return $time->copy()->setTimezone($this->timezone);
     }
 
     /** @return HasMany<NotificationPreference, $this> */

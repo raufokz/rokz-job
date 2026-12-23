@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\ConfirmEmailChangeController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\DownloadResumeController;
 use App\Http\Controllers\Public\ArticleController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Public\UnsubscribeJobAlertsController;
 use App\Http\Controllers\StyleGuideController;
 use App\Http\Middleware\EnsureUserType;
 use App\Http\Middleware\NoIndex;
+use App\Livewire\Account\Settings;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\RegisterCandidate;
@@ -117,6 +119,12 @@ Route::middleware(['auth', NoIndex::class])->group(function () {
         ->middleware(['signed', 'throttle:6,1'])
         ->name('verification.verify');
 
+    // From the email sent to a new address (settings page).
+    Route::get('/settings/email/{user}/{hash}', ConfirmEmailChangeController::class)
+        ->middleware([EnsureUserType::class.':candidate,employer', 'signed', 'throttle:6,1'])
+        ->whereNumber('user')
+        ->name('account.email.confirm');
+
     Route::post('/logout', function (Request $request) {
         Auth::guard('web')->logout();
         $request->session()->invalidate();
@@ -160,6 +168,7 @@ Route::middleware(['auth', EnsureUserType::class.':candidate', NoIndex::class])
         Route::get('/applications/{application}', ApplicationDetail::class)->whereNumber('application')->name('applications.show');
         Route::get('/saved-jobs', SavedJobs::class)->name('saved-jobs');
         Route::get('/alerts', JobAlerts::class)->name('alerts');
+        Route::get('/settings', Settings::class)->name('settings');
     });
 
 /*
@@ -180,6 +189,7 @@ Route::middleware(['auth', EnsureUserType::class.':employer', NoIndex::class])
 
         Route::get('/applicants', Applicants::class)->name('applicants');
         Route::get('/applicants/{application}', ApplicantDetail::class)->whereNumber('application')->name('applicants.show');
+        Route::get('/settings', Settings::class)->name('settings');
     });
 
 /*

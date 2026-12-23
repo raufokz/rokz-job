@@ -11,7 +11,7 @@
         <p class="text-base text-slate mt-1 break-words">{{ $application->job?->title }}</p>
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <x-ui.badge :variant="$application->status->badge()">{{ $application->status->employerLabel() }}</x-ui.badge>
-            <span class="text-sm text-slate">{{ __('Applied :date', ['date' => $application->applied_at->toFormattedDateString()]) }}</span>
+            <span class="text-sm text-slate">{{ __('Applied :date', ['date' => auth()->user()->localTime($application->applied_at)->toFormattedDateString()]) }}</span>
         </div>
     </div>
 
@@ -71,7 +71,7 @@
                     @foreach($application->statusHistories as $step)
                         <li wire:key="step-{{ $step->id }}" class="text-base">
                             <span class="block {{ $loop->last ? 'font-semibold text-ink' : 'text-slate' }}">{{ \App\Enums\ApplicationStatus::tryFrom($step->to_status)?->employerLabel() ?? $step->to_status }}</span>
-                            <span class="block text-sm text-slate">{{ $step->actor?->name }} · <time datetime="{{ $step->created_at->toIso8601String() }}">{{ $step->created_at->toFormattedDateString() }}</time></span>
+                            <span class="block text-sm text-slate">{{ $step->actor?->name }} · <time datetime="{{ $step->created_at->toIso8601String() }}">{{ auth()->user()->localTime($step->created_at)->toFormattedDateString() }}</time></span>
                         </li>
                     @endforeach
                 </ol>

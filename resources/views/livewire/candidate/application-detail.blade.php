@@ -42,7 +42,7 @@
                     <span aria-hidden="true" class="mt-2 w-2 h-2 shrink-0 rounded-pills {{ $loop->last ? 'bg-primary' : 'bg-mute' }}"></span>
                     <span>
                         <span class="block text-base {{ $loop->last ? 'font-semibold text-ink' : 'text-slate' }}">{{ $stepStatus?->label() ?? $step->to_status }}</span>
-                        <time datetime="{{ $step->created_at->toIso8601String() }}" class="block text-sm text-slate">{{ $step->created_at->toFormattedDateString() }}</time>
+                        <time datetime="{{ $step->created_at->toIso8601String() }}" class="block text-sm text-slate">{{ auth()->user()->localTime($step->created_at)->toFormattedDateString() }}</time>
                     </span>
                 </li>
             @endforeach

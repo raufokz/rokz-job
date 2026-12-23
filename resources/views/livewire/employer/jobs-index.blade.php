@@ -64,7 +64,7 @@
                         @if($job->status === \App\Enums\JobStatus::APPROVED && $job->expires_at)
                             <div class="flex gap-1">
                                 <dt class="text-slate">{{ __('Expires') }}:</dt>
-                                <dd class="text-ink"><time datetime="{{ $job->expires_at->toIso8601String() }}">{{ $job->expires_at->toFormattedDateString() }}</time></dd>
+                                <dd class="text-ink"><time datetime="{{ $job->expires_at->toIso8601String() }}">{{ auth()->user()->localTime($job->expires_at)->toFormattedDateString() }}</time></dd>
                             </div>
                         @elseif($job->status === \App\Enums\JobStatus::PENDING && $job->submitted_at)
                             <div class="flex gap-1">
